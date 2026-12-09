@@ -101,6 +101,21 @@
   .cl:hover { background:#242442; }
   .cl.on { color:#f2f4ff; background:rgba(124,92,214,.26);
            border-left-color:#a78bfa; }
+  /* The inline band, straight out of the CT steppers' `.calc`: the note sits
+     IN the listing, directly under the line it is about, rather than in a
+     panel underneath that you have to look away to read. */
+  .band { background:#f9e2af; color:#1e1e2e; font-weight:600;
+          display:flex; align-items:flex-start; gap:.55rem;
+          padding:.4rem .9rem; margin:.14rem 0;
+          border-left:4px solid #b8860b;
+          font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+          font-size:.87rem; line-height:1.55; }
+  .band::before { content:"THIS STEP"; font-size:.62rem; font-weight:800;
+                  letter-spacing:.06em; color:#6b4f04;
+                  background:rgba(0,0,0,.09); border-radius:3px;
+                  padding:.1em .34em; flex:0 0 auto; margin-top:.3em;
+                  font-family:"Segoe UI",system-ui,sans-serif; }
+  .band > span { min-width:0; white-space:pre-wrap; overflow-wrap:break-word; }
   .lead { font-size:1.02rem; color:var(--muted); margin:0 0 1.1rem; }
   .piece { margin:0 0 1.4rem; }
   .piece h4 { margin:0 0 .35rem; font-size:.84rem; letter-spacing:.05em;
@@ -245,10 +260,29 @@ function paintStep(pid) {
     d.classList.toggle('on', i >= st.at && i <= st.to);
   });
   const n = st.note;
-  document.getElementById('w' + pid).innerHTML =
-      '<b>' + n.what + '</b>'
-    + (n.why ? '<p>' + n.why + '</p>' : '')
+
+  /* The band goes IN the listing, under the line it describes -- one place to
+     look while talking, instead of eyes bouncing to a panel and back. */
+  const old = document.querySelector('#c' + pid + ' .band');
+  if (old) old.remove();
+  const anchor = document.querySelector(
+    '#c' + pid + ' .cl[data-i="' + st.at + '"]');
+  if (anchor) {
+    const band = document.createElement('div');
+    band.className = 'band';
+    const txt = document.createElement('span');
+    txt.innerHTML = n.what;        /* notes carry <code>/<b>, not plain text */
+    band.appendChild(txt);
+    anchor.insertAdjacentElement('afterend', band);
+  }
+
+  /* The detail box carries only what does not fit in the band. With neither
+     a why nor a trap it would render as an empty bordered rectangle, so it
+     is hidden rather than left sitting there. */
+  const w = document.getElementById('w' + pid);
+  w.innerHTML = (n.why ? '<p>' + n.why + '</p>' : '')
     + (n.trap ? '<p class="trap"><b>Watch out</b> &mdash; ' + n.trap + '</p>' : '');
+  w.classList.toggle('hide', !w.innerHTML);
   document.getElementById('n' + pid).textContent =
       'Part ' + (k + 1) + ' of ' + steps.length;
   const first = document.querySelector('#c' + pid + ' .cl[data-i="' + st.at + '"]');
