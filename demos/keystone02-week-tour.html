@@ -176,7 +176,11 @@ document.getElementById("nav").addEventListener("click", e => {
   const b = e.target.closest(".f");
   if (b) { cur = b.dataset.p; render(); }
 });
-/* tab 2: one section at a time. STEPS is emitted with that panel. */
+/* tab 2: one section at a time. STEPS is emitted with that panel.
+   No emoji in these pane headers. The teacher and technologist marks used in
+   the source files are zero-width-joiner sequences, and a font without the
+   joined glyph renders one as a stray school building or a box. The blue and
+   green header bands already say which pane is which. */
 let sec = STEPS.length ? STEPS[0].n : null;
 function pane(cls, head, code, empty) {
   return '<div class="side ' + cls + '"><h4>' + head + '</h4>'
@@ -187,11 +191,11 @@ function renderSec() {
   const s = STEPS.find(x => x.n === sec);
   if (!s) return;
   document.getElementById("stage").innerHTML =
-      pane("l", "&#x1F468;&#x200D;&#x1F3EB; You watched this &mdash; "
+      pane("l", "You watched this &mdash; "
                 + (s.pairs || "in the recording"), s.sibling,
            "No sibling in this week&rsquo;s recording. This one was taught in "
            + (s.pairs || "an earlier Code-Together") + ".")
-    + pane("r", "&#x1F9D1;&#x200D;&#x1F4BB; Now you write this &mdash; &sect;"
+    + pane("r", "Now you write this &mdash; &sect;"
                 + s.n, s.stub, "Stub not located &mdash; open the file.");
   document.getElementById("watch").innerHTML =
       "<b>&sect;" + s.n + " &mdash; " + s.title + "</b> &middot; " + s.points
