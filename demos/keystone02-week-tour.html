@@ -40,7 +40,12 @@
   .ok { color:#1c7e45; font-weight:700; }
   .no { color:#c0392b; font-weight:700; }
   .note { color:#a95c19; font-weight:700; }
-  .hide { display:none; }
+  /* A utility class, and it has to beat whatever it lands on. `.hide` and
+     `.f` are both single-class selectors, so the one written LATER wins --
+     and `.f { display:flex }` was later, which meant every "hidden" file
+     carried the class and went on being drawn. !important takes ordering
+     out of it for good. check_css() below fails the build without it. */
+  .hide { display:none !important; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; }
   @media (max-width:880px){ .two { grid-template-columns:1fr; } }
   footer { margin-top:1rem; font-size:.9rem; color:var(--muted); }
