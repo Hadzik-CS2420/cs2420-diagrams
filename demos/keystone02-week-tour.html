@@ -234,6 +234,10 @@
            var(--brand); border-radius:10px; background:#faf9fd;
            padding:.9rem 1.2rem; font-size:1rem; }
   .watch b { color:#311b92; }
+  /* Empty, it keeps its space rather than collapsing. `display:none`
+     made the page jump every time a step happened to carry no why or
+     trap, which is the same shift as the code pane resizing. */
+  .watch.ghost { visibility:hidden; }
   @media (max-width:980px){ .stage { grid-template-columns:1fr; }
                             .side pre { max-height:26vh; } }
 </style>
@@ -253,6 +257,7 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
     o.setAttribute("aria-selected", o === t ? "true" : "false"));
   document.querySelectorAll("#panels > section").forEach(s =>
     s.classList.toggle("hide", s.id !== t.dataset.p));
+  lockHeights(t.dataset.p);   /* nothing can be measured until it is visible */
 }));
 
 /* tab 1: the repository tree. FILES and KIND are emitted with the markup. */
@@ -320,7 +325,7 @@ applyFilter();   /* not render(): this is what honours the default filter */
    Modelled on the CT steppers' LINE_INFO -- a note names the source line it
    describes, so it cannot slide onto the wrong code. */
 const STEPAT = {};
-function paintStep(pid) {
+function paintStep(pid, quiet) {
   const steps = STEPDATA[pid]; if (!steps) return;
   const k = STEPAT[pid] || 0, st = steps[k];
 
@@ -408,12 +413,65 @@ function paintStep(pid) {
                     + (b.ul ? '<ul>' + b.ul.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '')
                 ).join('')
               + '</details>' : '');
-  w.classList.toggle('hide', !w.innerHTML);
+  w.classList.toggle('ghost', !w.innerHTML);
   document.getElementById('n' + pid).textContent =
       st.label + ' — step ' + (k + 1) + ' of ' + steps.length;
   const first = document.querySelector('#c' + pid + ' .cl[data-i="' + st.at + '"]');
-  if (first) first.scrollIntoView({block: 'nearest'});
+  if (first && !quiet) first.scrollIntoView({block: 'nearest'});
 }
+
+/* Hold the layout still between steps.
+
+   Parts are different lengths, the band's height follows its note, and the
+   detail box disappears on a step with no why -- so Next moved every element
+   on the page. On a projector that is genuinely hard to follow: the line you
+   were reading is somewhere else by the time you look back.
+
+   So both panes are pinned to their TALLEST step. Measured rather than
+   guessed, because the real heights depend on where lines wrap, which depends
+   on the window. The loop paints each step with scrolling suppressed, reads
+   the height, and puts the original step back. No frame is painted in
+   between, so none of it is visible. */
+const LOCKED = {};
+function lockHeights(pid) {
+  const steps = STEPDATA[pid];
+  if (!steps || LOCKED[pid]) return;
+  const code = document.getElementById('c' + pid),
+        watch = document.getElementById('w' + pid);
+  if (!code || !code.offsetParent) return;   /* tab not on screen yet */
+
+  const save = STEPAT[pid] || 0;
+  code.style.minHeight = watch.style.minHeight = '';
+  let hc = 0, hw = 0;
+  for (let i = 0; i < steps.length; i++) {
+    STEPAT[pid] = i;
+    paintStep(pid, true);
+    hc = Math.max(hc, code.scrollHeight);
+    hw = Math.max(hw, watch.scrollHeight);
+  }
+  STEPAT[pid] = save;
+  code.style.minHeight = hc + 'px';
+  watch.style.minHeight = hw + 'px';
+  LOCKED[pid] = true;
+  paintStep(pid, true);
+}
+
+/* Wrapping changes with the window, so the measurements do too. */
+let rsz;
+addEventListener('resize', () => {
+  clearTimeout(rsz);
+  rsz = setTimeout(() => {
+    Object.keys(LOCKED).forEach(k => {
+      LOCKED[k] = false;
+      const c = document.getElementById('c' + k),
+            w = document.getElementById('w' + k);
+      if (c) c.style.minHeight = '';
+      if (w) w.style.minHeight = '';
+    });
+    const t = document.querySelector('.tab[aria-selected="true"]');
+    if (t) lockHeights(t.dataset.p);
+  }, 180);
+});
 Object.keys(STEPDATA).forEach(pid => {
   STEPAT[pid] = 0;
   document.querySelectorAll('#' + pid + ' [data-nav]').forEach(b =>
@@ -429,6 +487,8 @@ Object.keys(STEPDATA).forEach(pid => {
     }));
   paintStep(pid);
 });
+lockHeights((document.querySelector('.tab[aria-selected="true"]') || {})
+              .dataset?.p);
 document.addEventListener('keydown', e => {
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
   const t = document.querySelector('.tab[aria-selected="true"]');
