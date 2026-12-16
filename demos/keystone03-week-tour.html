@@ -1,0 +1,524 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS 2420 &middot; Keystone 3 &mdash; what you are writing</title>
+<style>
+  :root { --ink:#2c3e50; --muted:#555; --line:#d9dde3; --bg:#f6f7f9;
+          --brand:#4527a0; --brand-dark:#311b92; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:1.1rem 1.4rem 2rem; background:var(--bg); color:var(--ink);
+         font-family:"Segoe UI",system-ui,sans-serif; line-height:1.6; }
+  header { background:linear-gradient(135deg,var(--brand-dark),var(--brand));
+           color:#fff; border-radius:12px; padding:1.3rem 1.6rem; }
+  header h1 { margin:0 0 .25rem; font-size:1.5rem; }
+  header p { margin:0; font-size:.97rem; opacity:.94; }
+  .tabs { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 .9rem; }
+  .tab { border:2px solid var(--line); background:#fff; border-radius:999px;
+         padding:.4rem 1rem; font:inherit; font-size:.92rem; cursor:pointer; }
+  .tab[aria-selected="true"] { border-color:var(--brand); background:#ede7f6; font-weight:700; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:12px;
+           padding:1.3rem 1.6rem 1.5rem; }
+  .legend { display:flex; flex-wrap:wrap; gap:.6rem; margin:0 0 1rem; }
+  .key { display:flex; gap:.45rem; align-items:center; font-size:.92rem;
+         padding:.35rem .75rem; border-radius:8px; }
+  .sw { width:.85rem; height:.85rem; border-radius:3px; flex:0 0 auto; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0 1.2rem; }
+  th,td { border:1px solid var(--line); padding:.55rem .7rem; text-align:left;
+          font-size:1rem; vertical-align:top; }
+  th { background:#f4f1fa; }
+  code { font-size:.95em; }
+  pre { background:#1a1a2e; border-radius:9px; overflow-x:auto; margin:.4rem 0 1.3rem;
+        padding:.2rem 0; }
+  /* Cascadia Code renders -> as a single arrow glyph. In a C++ course
+     that is actively harmful: `this->id` appeared as `this→id`, and
+     the arrow is not a character anyone can type. Off everywhere code
+     is shown -- it also fuses != and <= and ::. */
+  code, kbd, pre, .ln, .cl, .elide, .band, .art, .fname, h3
+    { font-variant-ligatures:none; }
+  .ln { display:block; font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+        font-size:.84rem; line-height:1.55; padding:0 1rem 0 .4rem;
+        border-left:4px solid transparent; white-space:pre; color:#cfd2dc; }
+  .ln.live { border-left-color:#4e9ad6; background:rgba(78,154,214,.16); color:#eaf2f8; }
+  .ln.fin  { border-left-color:#49c07e; background:rgba(73,192,126,.16); color:#f2fbf4; }
+  .ln.todo { background:rgba(73,192,126,.34); font-weight:700; color:#fff; }
+  h2 { font-size:1.3rem; margin:1.4rem 0 .5rem; }
+  h2:first-child { margin-top:.2rem; }
+  h3 { font-size:1.05rem; margin:1.3rem 0 .4rem; font-family:ui-monospace,Consolas,monospace; }
+  .ok { color:#1c7e45; font-weight:700; }
+  .no { color:#c0392b; font-weight:700; }
+  .note { color:#a95c19; font-weight:700; }
+  /* A utility class, and it has to beat whatever it lands on. `.hide` and
+     `.f` are both single-class selectors, so the one written LATER wins --
+     and `.f { display:flex }` was later, which meant every "hidden" file
+     carried the class and went on being drawn. !important takes ordering
+     out of it for good. check_css() below fails the build without it. */
+  .hide { display:none !important; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; }
+  @media (max-width:880px){ .two { grid-template-columns:1fr; } }
+  footer { margin-top:1rem; font-size:.9rem; color:var(--muted); }
+
+  /* the repository tree on tab 1 */
+  .filters { display:flex; flex-wrap:wrap; gap:.5rem; margin:.9rem 0;
+             align-items:center; }
+  .chip { border:2px solid var(--line); background:#fff; border-radius:999px;
+          padding:.38rem .9rem; font:inherit; font-size:.9rem; cursor:pointer; }
+  .chip[aria-pressed="true"] { border-color:var(--brand); background:#ede7f6;
+                               font-weight:700; }
+  .cols { display:grid; grid-template-columns:minmax(290px,26%) 1fr; gap:1.1rem;
+          align-items:start; }
+  .sub-panel { border:1px solid var(--line); border-radius:11px; background:#fff; }
+  nav.sub-panel { padding:.55rem; max-height:66vh; overflow-y:auto; }
+  .detail { padding:1.15rem 1.4rem 1.3rem; min-height:46vh; }
+  .group { font-size:.74rem; letter-spacing:.06em; text-transform:uppercase;
+           color:var(--muted); margin:.75rem 0 .25rem .5rem; }
+  .group:first-child { margin-top:.15rem; }
+  .f { display:flex; align-items:center; gap:.45rem; width:100%; text-align:left;
+       border:0; background:none; font:inherit; padding:.38rem .5rem;
+       border-radius:7px; cursor:pointer; color:var(--ink); }
+  .f:hover { background:#f0edf7; }
+  .f[aria-current="true"] { background:#ede7f6; font-weight:700;
+                            box-shadow:inset 3px 0 0 var(--brand); }
+  .dot { width:.58rem; height:.58rem; border-radius:50%; flex:0 0 auto; }
+  .new { margin-left:auto; font-size:.64rem; font-weight:800; letter-spacing:.07em;
+         background:#4527a0; color:#fff; border-radius:999px; padding:.1rem .42rem; }
+  .badge { display:inline-block; font-size:.7rem; font-weight:700;
+           letter-spacing:.07em; padding:.18rem .58rem; border-radius:999px; }
+  .detail h3 { margin:.55rem 0 .1rem; font-size:1.3rem; word-break:break-all; }
+  .detail .sub { margin:0; font-size:1.05rem; color:var(--muted);
+                 font-family:"Segoe UI",system-ui,sans-serif; }
+  .own { margin:.55rem 0 .9rem; font-size:.92rem; padding:.5rem .75rem;
+         border-radius:8px; }
+  .detail ul { padding-left:1.2rem; margin:0 0 .9rem; }
+  .detail li { margin-bottom:.5rem; }
+  kbd { background:#fff; border:1px solid var(--line); border-bottom-width:2px;
+        border-radius:5px; padding:.05rem .33rem; font-size:.85rem; }
+  @media (max-width:880px){ .cols { grid-template-columns:1fr; }
+                            nav.sub-panel { max-height:38vh; } }
+
+  /* tab 2: one section at a time, in a fixed stage */
+  .stepbar { display:flex; gap:.5rem; align-items:center; margin:0 0 .8rem; }
+  .ctl { border:2px solid var(--line); background:#fff; border-radius:8px;
+         padding:.4rem .95rem; font:inherit; font-size:.92rem; cursor:pointer; }
+  .ctl.primary { border-color:var(--brand); background:#ede7f6; font-weight:700; }
+  .count { color:var(--muted); font-size:.92rem; margin-left:.3rem; }
+  .filerow { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center;
+              margin:0 0 .5rem; }
+  .fname { font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+           font-size:.78rem; letter-spacing:.04em; color:#fff;
+           background:var(--brand); border-radius:6px; padding:.22rem .55rem;
+           flex:0 0 auto; margin-right:.2rem; }
+  .parts { display:flex; flex-wrap:wrap; gap:.4rem; margin:0 0 .8rem; }
+  .part { border:2px solid var(--line); background:#fff; border-radius:8px;
+          padding:.34rem .75rem; font:inherit; font-size:.86rem;
+          cursor:pointer; color:var(--ink); }
+  .part > b { font-size:.74rem; letter-spacing:.03em; margin-right:.2rem; }
+  .part:hover { filter:brightness(.97); }
+  /* The selected chip has to be findable from the back of the room, and a
+     2px outline around an already-bordered chip was not. It flips to a
+     filled chip with white text, a white gap, then a brand ring -- so the
+     ring shows on the blue fill AND the purple one.
+
+     Only PAINT properties change on selection: fill, text colour, border
+     COLOUR, shadow, transform. Nothing here alters width. font-weight did,
+     and a bolder label can re-wrap the chip row and move every element
+     below it -- which the height lock cannot absorb, because it measures
+     the code and notes panes and not the chips above them. */
+  .part[aria-selected="true"] {
+      box-shadow:0 0 0 2px #fff, 0 0 0 5px var(--brand),
+                 0 5px 12px rgba(26,26,46,.3);
+      transform:translateY(-2px); }
+  .part.typed[aria-selected="true"]  { background:#2573a7; color:#fff;
+                                       border-color:#2573a7; }
+  .part.review[aria-selected="true"] { background:#4527a0; color:#fff;
+                                       border-color:#4527a0;
+                                       font-style:italic; }
+  /* TYPED: you write this on camera. REVIEW: it ships complete, you read it.
+     Fill versus outline rather than two hues -- a projector washes hues out. */
+  .part.typed  { background:#dbeafe; border-color:#2573a7; color:#17405e; }
+  .part.review { background:#fff; border-color:#c9ced6; color:#6e6e6e;
+                 font-style:italic; }
+  .partkey { display:flex; flex-wrap:wrap; gap:.8rem; margin:0 0 .45rem;
+             font-size:.82rem; color:var(--muted); align-items:center; }
+  .partkey i { display:inline-block; width:.85rem; height:.85rem;
+               border-radius:3px; border:2px solid; vertical-align:-2px;
+               margin-right:.3rem; }
+  .partkey .t i { background:#dbeafe; border-color:#2573a7; }
+  .partkey .r i { background:#fff; border-color:#c9ced6; }
+  /* No max-height and no scrollbar: a part is a handful of lines, and if one
+     is ever long enough to need scrolling it wants splitting, not a scrollbar. */
+  .codewrap { background:#1a1a2e; border-radius:10px; padding:.6rem 0; }
+  .fileline { color:#8b93a7; font-size:.76rem; letter-spacing:.06em;
+              text-transform:uppercase; padding:.5rem 1.1rem .25rem;
+              font-family:"Segoe UI",system-ui,sans-serif; }
+  .cl { font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+        font-size:.87rem; line-height:1.6; color:#767e94; padding:0 1.1rem;
+        white-space:pre-wrap; overflow-wrap:break-word; cursor:pointer;
+        border-left:4px solid transparent; }
+  .cl:hover { background:#242442; }
+  .elide { color:#5a6179; font-family:ui-monospace,Consolas,monospace;
+           font-size:.87rem; line-height:1.3; padding:0 1.1rem 0 2.5rem;
+           user-select:none; }
+  .cl.on { color:#f2f4ff; background:rgba(124,92,214,.26); }
+  /* The left edge says which bucket a line is in, and stays visible while a
+     step is highlighted -- "is this mine to type?" is the question a student
+     has in front of the code, and the stepper was silent on it. */
+  .cl.liv { border-left-color:#4e9ad6; }
+  .cl.fin { border-left-color:#49c07e; }
+  .cl.liv.on { border-left-color:#8ec9f0; }
+  .cl.fin.on { border-left-color:#8ce0b4; }
+  .keyrow { display:flex; flex-wrap:wrap; gap:.9rem; margin:0 0 .5rem;
+            font-size:.84rem; color:var(--muted); }
+  .k { display:flex; align-items:center; gap:.35rem; }
+  .k > i { width:4px; height:14px; border-radius:2px; display:inline-block; }
+  .k.liv > i { background:#4e9ad6; }
+  .k.fin > i { background:#49c07e; }
+  .k.giv > i { background:#5a6179; }
+  /* The inline band, straight out of the CT steppers' `.calc`: the note sits
+     IN the listing, directly under the line it is about, rather than in a
+     panel underneath that you have to look away to read. */
+  .band { background:#f9e2af; color:#1e1e2e; font-weight:600;
+          display:flex; align-items:flex-start; gap:.55rem;
+          padding:.4rem .9rem; margin:.14rem 0;
+          border-left:4px solid #b8860b;
+          font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+          font-size:.87rem; line-height:1.55; }
+  .band::before { content:"THIS STEP"; font-size:.62rem; font-weight:800;
+                  letter-spacing:.06em; color:#6b4f04;
+                  background:rgba(0,0,0,.09); border-radius:3px;
+                  padding:.1em .34em; flex:0 0 auto; margin-top:.3em;
+                  font-family:"Segoe UI",system-ui,sans-serif; }
+  .band > span { min-width:0; white-space:pre-wrap; overflow-wrap:break-word; }
+  .lead { font-size:1.02rem; color:var(--muted); margin:0 0 1.1rem; }
+  .piece { margin:0 0 1.4rem; }
+  .piece h4 { margin:0 0 .35rem; font-size:.84rem; letter-spacing:.05em;
+              text-transform:uppercase; color:var(--muted);
+              font-family:"Segoe UI",system-ui,sans-serif; }
+  .piece pre { margin:0; background:#1a1a2e; color:#e8e8f0; border-radius:9px;
+               padding:.85rem 1.1rem; white-space:pre-wrap;
+               overflow-wrap:break-word; text-indent:-1.6rem;
+               padding-left:2.7rem; font-size:.88rem; line-height:1.55;
+               font-family:ui-monospace,"Cascadia Code",Consolas,monospace; }
+  .watch p { margin:.55rem 0 0; }
+  .watch ul { margin:.4rem 0 0; padding-left:1.25rem; }
+  .watch li { margin-bottom:.4rem; line-height:1.6; }
+  .watch li:last-child { margin-bottom:0; }
+  .trap > b, .aside > b { display:block; margin-bottom:.1rem; }
+  .more { margin:.8rem 0 0; border-top:1px solid var(--line); padding-top:.6rem; }
+  .more > summary { cursor:pointer; font-weight:700; color:var(--brand);
+                    font-size:.95rem; }
+  .more h5 { margin:.9rem 0 .2rem; font-size:.95rem; color:#1a1a2e; }
+  .more p { margin:.3rem 0 0; }
+  .more ul { margin:.3rem 0 0; padding-left:1.25rem; }
+  .more li { margin-bottom:.3rem; }
+  .fig { margin:.7rem 0 0; background:#fff; border:1px solid var(--line);
+         border-radius:10px; padding:.7rem .8rem; }
+  .fig svg { display:block; width:100%; height:auto; }
+  .fig figcaption { margin-top:.45rem; font-size:.88rem; color:var(--muted);
+                    text-align:center; }
+  .art { background:#1a1a2e; color:#e8e8f0; border-radius:9px; margin:.5rem 0 0;
+         padding:.8rem 1rem; font-family:ui-monospace,"Cascadia Code",Consolas,
+         monospace; font-size:.82rem; line-height:1.5; overflow-x:auto;
+         white-space:pre; }
+  .aside { border-left:4px solid #6e6e6e; background:#f4f4f6; color:#444;
+           padding:.5rem .8rem; border-radius:0 7px 7px 0; }
+  .trap { border-left:4px solid #a95c19; background:#fef5ec; color:#8a4a12;
+          padding:.5rem .8rem; border-radius:0 7px 7px 0; }
+  .why { margin:.6rem 0 0; border-left:5px solid var(--brand); background:#faf9fd;
+         border-radius:0 9px 9px 0; padding:.75rem 1.1rem; font-size:1rem;
+         line-height:1.65; white-space:pre-line; }
+  .why b { color:#311b92; }
+  .none { color:var(--muted); }
+  .sectabs { display:flex; flex-wrap:wrap; gap:.45rem; margin:.9rem 0 1rem; }
+  .sec { border:2px solid var(--line); background:#fff; border-radius:8px;
+         padding:.42rem .85rem; font:inherit; font-size:.9rem; cursor:pointer; }
+  .sec[aria-selected="true"] { border-color:var(--brand); background:#ede7f6;
+                               font-weight:700; }
+  .stage { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .side { border:1px solid var(--line); border-radius:11px; overflow:hidden;
+          display:flex; flex-direction:column; }
+  .side > h4 { margin:0; padding:.6rem .9rem; font-size:.93rem;
+               border-bottom:1px solid var(--line); }
+  .side.l > h4 { background:#eaf2f8; color:#2573a7; }
+  .side.r > h4 { background:#f2fbf4; color:#1c7e45; }
+  .side.t > h4 { background:#f4f4f6; color:#555; }
+  /* pre-wrap, not pre: the TODO comments are the instruction for the section
+     and they were running off the right edge of the pane, so the one line a
+     student most needs to read was the one they had to scroll sideways for.
+     Wrapped lines keep their indentation and are given a hanging indent so a
+     continuation is never mistaken for a new statement. */
+  .side pre { margin:0; border-radius:0; background:#1a1a2e; flex:1;
+              max-height:38vh; overflow-y:auto; overflow-x:hidden;
+              padding:.75rem .9rem; white-space:pre-wrap;
+              overflow-wrap:break-word; text-indent:-1.6rem;
+              padding-left:2.5rem;
+              font-size:.84rem; line-height:1.5; color:#e8e8f0;
+              font-family:ui-monospace,"Cascadia Code",Consolas,monospace; }
+  .side .none { padding:1rem .9rem; color:var(--muted); font-size:.94rem; }
+  .watch { margin-top:1rem; border:1px solid var(--line); border-left:5px solid
+           var(--brand); border-radius:10px; background:#faf9fd;
+           padding:.9rem 1.2rem; font-size:1rem; }
+  .watch b { color:#311b92; }
+  /* Empty, it keeps its space rather than collapsing. `display:none`
+     made the page jump every time a step happened to carry no why or
+     trap, which is the same shift as the code pane resizing. */
+  .watch.ghost { visibility:hidden; }
+  @media (max-width:980px){ .stage { grid-template-columns:1fr; }
+                            .side pre { max-height:26vh; } }
+</style>
+
+<header>
+  <h1>Keystone 3 &mdash; writing it, piece by piece</h1>
+  <p>The one piece written on camera: the code as it stands when that piece is done, and why it is shaped that way.</p>
+</header>
+
+<script>const STEPDATA = {}, STEPPARTS = {};</script>
+<div class="tabs" role="tablist"><button class="tab" role="tab" data-p="tree" aria-selected="true">The repository now</button><button class="tab" role="tab" data-p="live1" aria-selected="false">1 &middot; Roster</button><button class="tab" role="tab" data-p="style" aria-selected="false">Compared with Timer.h</button></div>
+<div id="panels"><section class="panel" id="tree"><h2>10 files arrived this week.</h2><p>These are what <code>sync.py</code> delivered. Click any one to see what it is for &mdash; or <b>Show all</b> for everything else, which has been in your repository since day one and has not changed.</p><div class="filters"><button class="chip" data-f="new" aria-pressed="true">New this week &middot; 10</button><button class="chip" data-f="all" aria-pressed="false">Show all 31 files</button><span style="margin-left:auto;font-size:.9rem;color:var(--muted)"><kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move</span></div><div class="cols"><nav class="sub-panel" id="nav" aria-label="Files"><div class="group">(root)</div><button class="f" data-p=".gitignore"><span class="dot" style="background:#2573a7"></span><code>.gitignore</code></button><button class="f" data-p="CMakeLists.txt"><span class="dot" style="background:#2573a7"></span><code>CMakeLists.txt</code></button><button class="f" data-p="README.md"><span class="dot" style="background:#2573a7"></span><code>README.md</code></button><button class="f" data-p="big-o-log.md"><span class="dot" style="background:#1c7e45"></span><code>big-o-log.md</code></button><button class="f" data-p="catchup.py"><span class="dot" style="background:#2573a7"></span><code>catchup.py</code></button><button class="f" data-p="handover.json"><span class="dot" style="background:#2573a7"></span><code>handover.json</code></button><button class="f" data-p="scorecard.json"><span class="dot" style="background:#2573a7"></span><code>scorecard.json</code></button><button class="f" data-p="sync.py"><span class="dot" style="background:#2573a7"></span><code>sync.py</code></button><button class="f" data-p="weeks.json"><span class="dot" style="background:#2573a7"></span><code>weeks.json</code></button><div class="group">.devcontainer</div><button class="f" data-p=".devcontainer/devcontainer.json"><span class="dot" style="background:#2573a7"></span><code>devcontainer.json</code></button><div class="group">data</div><button class="f" data-p="data/catalog_12.csv"><span class="dot" style="background:#2573a7"></span><code>catalog_12.csv</code></button><button class="f" data-p="data/catalog_5000.csv"><span class="dot" style="background:#2573a7"></span><code>catalog_5000.csv</code></button><button class="f" data-p="data/sections_12.csv"><span class="dot" style="background:#2573a7"></span><code>sections_12.csv</code><span class="new">NEW</span></button><div class="group">include</div><button class="f" data-p="include/Bench.h"><span class="dot" style="background:#2573a7"></span><code>Bench.h</code></button><button class="f" data-p="include/Csv.h"><span class="dot" style="background:#2573a7"></span><code>Csv.h</code></button><button class="f" data-p="include/Memory.h"><span class="dot" style="background:#1c7e45"></span><code>Memory.h</code><span class="new">NEW</span></button><button class="f" data-p="include/Roster.h"><span class="dot" style="background:#1c7e45"></span><code>Roster.h</code><span class="new">NEW</span></button><button class="f" data-p="include/Section.h"><span class="dot" style="background:#1c7e45"></span><code>Section.h</code><span class="new">NEW</span></button><button class="f" data-p="include/Student.h"><span class="dot" style="background:#1c7e45"></span><code>Student.h</code><span class="new">NEW</span></button><button class="f" data-p="include/Timer.h"><span class="dot" style="background:#a95c19"></span><code>Timer.h</code></button><div class="group">src</div><button class="f" data-p="src/Bench.cpp"><span class="dot" style="background:#2573a7"></span><code>Bench.cpp</code></button><button class="f" data-p="src/Csv.cpp"><span class="dot" style="background:#2573a7"></span><code>Csv.cpp</code></button><button class="f" data-p="src/Memory.cpp"><span class="dot" style="background:#1c7e45"></span><code>Memory.cpp</code><span class="new">NEW</span></button><button class="f" data-p="src/Roster.cpp"><span class="dot" style="background:#1c7e45"></span><code>Roster.cpp</code><span class="new">NEW</span></button><button class="f" data-p="src/Section.cpp"><span class="dot" style="background:#1c7e45"></span><code>Section.cpp</code><span class="new">NEW</span></button><button class="f" data-p="src/Timer.cpp"><span class="dot" style="background:#a95c19"></span><code>Timer.cpp</code></button><button class="f" data-p="src/main.cpp"><span class="dot" style="background:#2573a7"></span><code>main.cpp</code></button><button class="f" data-p="src/main.cpp"><span class="dot" style="background:#2573a7"></span><code>main.cpp</code><span class="new">NEW</span></button><div class="group">tests</div><button class="f" data-p="tests/scorecard.py"><span class="dot" style="background:#2573a7"></span><code>scorecard.py</code></button><button class="f" data-p="tests/test_week03.cpp"><span class="dot" style="background:#2573a7"></span><code>test_week03.cpp</code><span class="new">NEW</span></button><div class="group">tools</div><button class="f" data-p="tools/make_catalog.py"><span class="dot" style="background:#2573a7"></span><code>make_catalog.py</code></button></nav><div class="sub-panel detail" id="detail"></div></div><script>const FILES=[{"path": ".devcontainer/devcontainer.json", "kind": "given", "new": false, "title": "The machine your code runs on", "notes": ["Ubuntu 24.04 with <b>g++-13</b>, pinned. <i>Reopen in Container</i> reads this file.", "This is why everyone in the class compiles with the same compiler. &ldquo;Works on mine&rdquo; stops being a thing that can happen.", "It also installs the VS Code extensions and runs <code>cmake -B build</code> once, the first time the container is created."], "size": "812 bytes"}, {"path": ".gitignore", "kind": "given", "new": false, "title": "What git should ignore", "notes": ["Keeps <code>build/</code> and <code>compile_commands.json</code> out of your commits.", "Build output is generated from your source, so committing it adds thousands of files that change every time you compile."], "size": "53 bytes"}, {"path": "CMakeLists.txt", "kind": "given", "new": false, "title": "How the project builds", "notes": ["C++23, and it <b>globs</b> <code>src/</code> and <code>tests/</code> rather than listing files.", "Globbing is the wrong default in most CMake projects. It is right here because every week <i>adds</i> source files &mdash; a hand-kept list would mean editing this file twelve times to register code you were given.", "<code>CONFIGURE_DEPENDS</code> makes <code>cmake --build</code> re-glob when the directory changes, so a new week's files are picked up without you doing anything."], "size": "2,239 bytes"}, {"path": "README.md", "kind": "given", "new": false, "title": "The repository's front page", "notes": ["What the project is and how to build it. The week's real instructions are always on the Canvas page, not here."], "size": "3,253 bytes"}, {"path": "big-o-log.md", "kind": "yours", "new": false, "title": "The one file that is entirely yours", "notes": ["<b>Nothing overwrites it</b> &mdash; not <code>sync.py</code>, not <code>catchup.py --checkpoint</code>. It is the only file here that cannot be regenerated.", "Weeks that measure something ask you to add a row. Weeks 9, 10 and 11 ask you to compare against rows <i>you wrote earlier</i>, so a blank week costs you later rather than now.", "What is asked for is not what a textbook says a hash table costs. It is what <b>your</b> code did when you ran it &mdash; and your explanation when the measurement disagrees with the prediction."], "size": "1,690 bytes"}, {"path": "catchup.py", "kind": "given", "new": false, "title": "The recovery tool, for when a week goes badly", "notes": ["<code>python catchup.py --checkpoint</code> commits your work, saves it to a branch, and hands you the last released week's <code>src/</code> and <code>include/</code> so you can keep going.", "Nothing is lost &mdash; your branch is still there. It never touches <code>big-o-log.md</code>.", "Use it. The project is cumulative, so being two weeks behind is much harder to recover from than asking for the checkpoint."], "size": "5,830 bytes"}, {"path": "data/catalog_12.csv", "kind": "given", "new": false, "title": "Twelve courses, for reading by eye", "notes": ["Small enough to open and check by hand when something is wrong.", "When your output looks odd, run against this one first. Debugging against 5,000 rows tells you much less."], "size": "757 bytes"}, {"path": "data/catalog_5000.csv", "kind": "given", "new": false, "title": "Five thousand courses &mdash; the measurement fixture", "notes": ["Every timing number in the course comes from this file.", "<b>Generated with a fixed seed, and it must stay fixed.</b> Week 6 measures a slow lookup and week 9 measures the same thing with a hash index; that comparison is the spine of the project and it only works if the data never changes.", "Do not regenerate it. The output is committed on purpose."], "size": "277 KB"}, {"path": "handover.json", "kind": "given", "new": false, "title": "Which files each week delivers", "notes": ["<code>sync.py</code> reads this to know what to check out for a given week.", "It also records which files <b>become yours permanently</b> once delivered &mdash; after that week, the repo never overwrites them, because they hold your work."], "size": "3,732 bytes"}, {"path": "include/Bench.h", "kind": "given", "new": false, "title": "The measurement contract", "notes": ["The timing harness every <code>--bench</code> run goes through.", "<b>Overwritten every week on purpose.</b> Weeks 6, 9, 10 and 11 each produce numbers that get compared against each other, and that only means anything if the harness and the fixture are identical across all four."], "size": "2,906 bytes"}, {"path": "include/Csv.h", "kind": "given", "new": false, "title": "Reading the catalog file", "notes": ["Deliberately dumb: no quoted fields, no embedded commas, no escaping. The fixtures are generated to suit it.", "Parsing CSV is not a data-structures concept. It is given because it is the twenty minutes a week you would otherwise spend not learning CS 2420."], "size": "1,018 bytes"}, {"path": "include/Timer.h", "kind": "model", "new": false, "title": "What a header is supposed to look like", "notes": ["<b>This is the one to read carefully.</b> Your project is marked partly on proper use of classes, headers and source files &mdash; this pair is what that means here.", "<code>#pragma once</code> at the top; the class <b>declared</b> in the header and <b>defined</b> in the <code>.cpp</code>, not both in one file; a comment on the class saying what it is for; a comment on each public method; members named with a trailing underscore so a member is obvious inside a method.", "You may use this Timer, rewrite it, or delete it. What is not optional is that the headers you write look like this one."], "size": "1,580 bytes"}, {"path": "scorecard.json", "kind": "given", "new": false, "title": "What each released week is worth", "notes": ["Read by <code>tests/scorecard.py</code> to total your points.", "There is deliberately no &ldquo;default&rdquo; entry: a locked week has no test file, and a default would report a score for a week that cannot even be built."], "size": "2,065 bytes"}, {"path": "src/Bench.cpp", "kind": "given", "new": false, "title": "The timing harness itself", "notes": ["The body of <code>Bench.h</code>. Instructor-owned and overwritten weekly, for the same reason the header is."], "size": "777 bytes"}, {"path": "src/Csv.cpp", "kind": "given", "new": false, "title": "The CSV reader itself", "notes": ["The body of <code>Csv.h</code>. If a path is mistyped it exits with a readable message rather than handing you an empty catalog &mdash; an empty catalog looks like a bug in your code."], "size": "860 bytes"}, {"path": "src/Timer.cpp", "kind": "model", "new": false, "title": "The other half of the example pair", "notes": ["Where <code>Timer</code>'s methods are actually defined. Header declares, source defines &mdash; that split is the thing being demonstrated."], "size": "1,027 bytes"}, {"path": "src/main.cpp", "kind": "given", "new": false, "title": "The command dispatcher", "notes": ["Day one it loads a catalog and counts it. That is the whole program.", "<b>I add a command here most weeks</b>, and the week's briefing says which. <b>Do not edit this file</b> &mdash; <code>sync.py</code> replaces it, so an edit of yours would be gone the next Thursday.", "Given rather than written together because argument parsing is not a data-structures concept and would cost twenty minutes a week."], "size": "2,470 bytes"}, {"path": "sync.py", "kind": "given", "new": false, "title": "How each week reaches you", "notes": ["<code>python sync.py</code> brings down a week's files once it unlocks.", "It wires itself up the first time you run it &mdash; there is no remote to add by hand.", "A week that has not unlocked is <b>not in the branch at all</b>, so there is nothing to find early. Your own work is never overwritten."], "size": "8,728 bytes"}, {"path": "tests/scorecard.py", "kind": "given", "new": false, "title": "What you have earned, and what is still failing", "notes": ["<code>python3 tests/scorecard.py</code>. Run it before you submit, every week.", "Sections are <b>all-or-nothing</b>: four points for a section where every test passes, zero otherwise. Partial credit within a section does not exist, so finish one before starting the next.", "In week 1 it reports that no week has been released yet. That is the pass condition &mdash; it proves Python and the harness both work."], "size": "6,552 bytes"}, {"path": "tools/make_catalog.py", "kind": "given", "new": false, "title": "How the fixtures were generated", "notes": ["It produced the two CSV files in <code>data/</code>.", "<b>You never run this.</b> The output is committed, and the seed is fixed so that measurements taken in week 6 and week 9 are comparable.", "It is here so you can see the data was generated rather than scraped, and how."], "size": "3,971 bytes"}, {"path": "weeks.json", "kind": "given", "new": false, "title": "Every unlock and due date", "notes": ["Read by <code>sync.py</code> to know what has opened.", "Derived from the course calendar, so it cannot disagree with Canvas."], "size": "3,577 bytes"}, {"path": "include/Roster.h", "kind": "yours", "new": true, "title": "declarations for this week", "notes": ["Introduces <code>Roster</code>.", "Also declares <code>stack_vs_heap_report</code>.", "<b>59 lines are already written</b> (LIVE &mdash; typed with the recording). <b>0 TODOs</b> are yours, in 9 FINISH lines.", "<b>Permanently yours</b> from this week on &mdash; no later week overwrites it, because it holds your work."], "size": "2,820 bytes"}, {"path": "src/Roster.cpp", "kind": "yours", "new": true, "title": "the bodies for this week", "notes": ["Also declares <code>stack_vs_heap_report</code>.", "<b>80 lines are already written</b> (LIVE &mdash; typed with the recording). <b>0 TODOs</b> are yours, in 57 FINISH lines.", "Holds Section 1 <i>A fourth constructor from std::initializer_list</i>, Section 2 <i>add() — append, fail honestly when full</i>, Section 3 <i>drop(id) — remove, keep the array contiguous</i>, Section 4 <i>Printed stack-vs-heap comparison</i>.", "<b>Permanently yours</b> from this week on &mdash; no later week overwrites it, because it holds your work."], "size": "5,710 bytes"}, {"path": "include/Section.h", "kind": "yours", "new": true, "title": "declarations for this week", "notes": ["Introduces <code>Section</code>.", "<b>28 lines are already written</b> (LIVE &mdash; typed with the recording). <b>0 TODOs</b> are yours, in 0 FINISH lines.", "<b>Permanently yours</b> from this week on &mdash; no later week overwrites it, because it holds your work."], "size": "853 bytes"}, {"path": "src/Section.cpp", "kind": "yours", "new": true, "title": "the bodies for this week", "notes": ["<b>11 lines are already written</b> (LIVE &mdash; typed with the recording). <b>0 TODOs</b> are yours, in 0 FINISH lines.", "<b>Permanently yours</b> from this week on &mdash; no later week overwrites it, because it holds your work."], "size": "349 bytes"}, {"path": "include/Student.h", "kind": "yours", "new": true, "title": "declarations for this week", "notes": ["<b>18 lines are already written</b> (LIVE &mdash; typed with the recording). <b>0 TODOs</b> are yours, in 0 FINISH lines.", "<b>Permanently yours</b> from this week on &mdash; no later week overwrites it, because it holds your work."], "size": "584 bytes"}, {"path": "include/Memory.h", "kind": "yours", "new": true, "title": "declarations for this week", "notes": ["Also declares <code>note_alloc</code>, <code>note_free</code>, <code>reset</code>.", "<b>41 lines are already written</b> (LIVE &mdash; typed with the recording). <b>0 TODOs</b> are yours, in 0 FINISH lines.", "<b>Permanently yours</b> from this week on &mdash; no later week overwrites it, because it holds your work."], "size": "1,410 bytes"}, {"path": "src/Memory.cpp", "kind": "yours", "new": true, "title": "the bodies for this week", "notes": ["Also declares <code>note_alloc</code>, <code>note_free</code>, <code>reset</code>.", "<b>39 lines are already written</b> (LIVE &mdash; typed with the recording). <b>0 TODOs</b> are yours, in 0 FINISH lines.", "<b>Permanently yours</b> from this week on &mdash; no later week overwrites it, because it holds your work."], "size": "739 bytes"}, {"path": "data/sections_12.csv", "kind": "given", "new": true, "title": "the bodies for this week", "notes": ["<b>14 lines are already written</b> (LIVE &mdash; typed with the recording). <b>0 TODOs</b> are yours, in 0 FINISH lines.", "Instructor-owned; <code>sync.py</code> replaces it."], "size": "235 bytes"}, {"path": "tests/test_week03.cpp", "kind": "given", "new": true, "title": "the tests you are scored against", "notes": ["<b>The tests your four sections are scored against.</b> Read it when a section will not pass &mdash; it says exactly what is expected.", "You never edit this file. <code>sync.py</code> replaces it each week.", "Instructor-owned; <code>sync.py</code> replaces it."], "size": "5,445 bytes"}, {"path": "src/main.cpp", "kind": "given", "new": true, "title": "the bodies for this week", "notes": ["Also declares <code>usage</code>.", "<b>134 lines are already written</b> (LIVE &mdash; typed with the recording). <b>0 TODOs</b> are yours, in 0 FINISH lines.", "Instructor-owned; <code>sync.py</code> replaces it."], "size": "5,290 bytes"}];const KIND={"given": {"label": "GIVEN", "color": "#2573a7", "tint": "#eaf2f8", "blurb": "Instructor-owned. sync.py overwrites it, so an edit here is lost."}, "yours": {"label": "YOURS", "color": "#1c7e45", "tint": "#f2fbf4", "blurb": "Yours. Nothing in the repo overwrites it."}, "model": {"label": "EXAMPLE", "color": "#a95c19", "tint": "#fef5ec", "blurb": "Here to show you the shape. Use it, rewrite it, or delete it."}};</script></section><section class="panel hide" id="live1"><h2>1. Roster — three fields and the size_ &lt;= capacity_ invariant, three overloaded constructors, and the destructor that lets them allocate</h2><p class="lead">One part at a time &mdash; pick a part, or walk them with <b>Next</b>. Only that part&rsquo;s code is shown, so there is nothing to scroll past.</p><div class="partkey"><span class="t"><i></i>you type this on camera</span><span class="r"><i></i>ships complete &mdash; read it, do not type it</span></div><div id="plive1"><div class="filerow"><span class="fname">Roster.cpp</span><button class="part typed" data-k="0" aria-selected="true"><b>TODO 1</b> the fields</button><button class="part typed" data-k="1"><b>TODO 2</b> constructor 1 of 3 — reserve</button><button class="part typed" data-k="2"><b>TODO 3</b> constructor 2 of 3 — from an array</button><button class="part typed" data-k="3"><b>TODO 4</b> the destructor</button><button class="part review" data-k="4">at() — given, not typed</button><button class="part typed" data-k="5"><b>TODO 5</b> index_of</button></div></div><div class="stepbar"><button class="ctl" data-nav="prev">&lsaquo; Prev</button><button class="ctl primary" data-nav="next">Next &rsaquo;</button><span class="count" id="nlive1"></span></div><div class="codewrap" id="clive1"><div class="fileline">Roster.h</div><div class="cl liv" data-i="0">class Roster {</div><div class="cl liv" data-i="1">public:</div><div class="cl liv" data-i="2">    // --- LIVE: three ways to start a roster ------------------------------</div><div class="cl liv" data-i="3">    Roster();                                     // empty, allocates nothing</div><div class="cl liv" data-i="4">    explicit Roster(int capacity);                // reserve now, fill later</div><div class="cl liv" data-i="5">    Roster(const Student* source, int count);     // from an existing array</div><div class="cl liv" data-i="6">&nbsp;</div><div class="cl liv" data-i="7">    // --- FINISH Section 1 -------------------------------------------------</div><div class="cl liv" data-i="8">    Roster(std::initializer_list&lt;std::string&gt; ids);</div><div class="cl liv" data-i="9">&nbsp;</div><div class="cl liv" data-i="10">    // --- LIVE: the one line that lets the other four allocate -------------</div><div class="cl liv" data-i="11">    ~Roster();</div><div class="cl liv" data-i="12">&nbsp;</div><div class="cl liv" data-i="13">    // --- FINISH Sections 2 and 3 ------------------------------------------</div><div class="cl liv" data-i="14">    bool add(const Student&amp; student);</div><div class="cl liv" data-i="15">    bool drop(const std::string&amp; id);</div><div class="cl liv" data-i="16">&nbsp;</div><div class="cl liv" data-i="17">    // --- GIVEN: the accessors the tests and the driver read ---------------</div><div class="cl liv" data-i="18">    int size() const { return size_; }</div><div class="cl liv" data-i="19">    int capacity() const { return capacity_; }</div><div class="cl liv" data-i="20">    bool empty() const { return size_ == 0; }</div><div class="cl liv" data-i="21">    bool full() const { return size_ == capacity_; }</div><div class="cl liv" data-i="22">&nbsp;</div><div class="cl liv" data-i="23">    // Index 0 through size() - 1. Out of range is a std::out_of_range, which</div><div class="cl liv" data-i="24">    // is a thrown error rather than a silent read of memory you do not own.</div><div class="cl liv" data-i="25">    const Student&amp; at(int index) const;</div><div class="cl liv" data-i="26">&nbsp;</div><div class="cl liv" data-i="27">    // -1 when no student in this roster carries that id.</div><div class="cl liv" data-i="28">    int index_of(const std::string&amp; id) const;</div><div class="cl liv" data-i="29">    bool contains(const std::string&amp; id) const { return index_of(id) &gt;= 0; }</div><div class="cl fin" data-i="30">&nbsp;</div><div class="cl fin" data-i="31">private:</div><div class="cl liv" data-i="32">    // The three fields, and the invariant that ties them together:</div><div class="cl liv" data-i="33">    //     0 &lt;= size_ &lt;= capacity_, always.</div><div class="cl liv" data-i="34">    // Every function you write this week has to leave that true.</div><div class="cl liv" data-i="35">    Student* students_;</div><div class="cl fin" data-i="36">    int size_;</div><div class="cl fin" data-i="37">    int capacity_;</div><div class="cl fin" data-i="38">};</div><div class="fileline">Roster.cpp</div><div class="cl liv" data-i="39">Roster::Roster() : students_(nullptr), size_(0), capacity_(0) {}</div><div class="cl liv" data-i="40">Roster::Roster(int capacity)</div><div class="cl liv" data-i="41">    : students_(nullptr), size_(0), capacity_(capacity &lt; 0 ? 0 : capacity) {</div><div class="cl liv" data-i="42">    if (capacity_ &gt; 0) {</div><div class="cl liv" data-i="43">        students_ = new Student[capacity_];</div><div class="cl liv" data-i="44">        mem::note_alloc(capacity_);</div><div class="cl liv" data-i="45">    }</div><div class="cl liv" data-i="46">}</div><div class="cl liv" data-i="47">Roster::Roster(const Student* source, int count)</div><div class="cl liv" data-i="48">    : students_(nullptr), size_(0), capacity_(count &lt; 0 ? 0 : count) {</div><div class="cl liv" data-i="49">    if (capacity_ &gt; 0) {</div><div class="cl liv" data-i="50">        students_ = new Student[capacity_];</div><div class="cl liv" data-i="51">        mem::note_alloc(capacity_);</div><div class="cl liv" data-i="52">        for (int i = 0; i &lt; capacity_; ++i) {</div><div class="cl liv" data-i="53">            students_[i] = source[i];</div><div class="cl liv" data-i="54">        }</div><div class="cl liv" data-i="55">        size_ = capacity_;</div><div class="cl liv" data-i="56">    }</div><div class="cl liv" data-i="57">}</div><div class="cl liv" data-i="58">Roster::~Roster() {</div><div class="cl liv" data-i="59">    delete[] students_;</div><div class="cl liv" data-i="60">    if (capacity_ &gt; 0) {</div><div class="cl liv" data-i="61">        mem::note_free(capacity_);</div><div class="cl liv" data-i="62">    }</div><div class="cl liv" data-i="63">}</div><div class="cl liv" data-i="64">const Student&amp; Roster::at(int index) const {</div><div class="cl liv" data-i="65">    if (index &lt; 0 || index &gt;= size_) {</div><div class="cl liv" data-i="66">        throw std::out_of_range(&quot;Roster::at -- index outside 0..&quot; +</div><div class="cl liv" data-i="67">                                std::to_string(size_ - 1));</div><div class="cl liv" data-i="68">    }</div><div class="cl liv" data-i="69">    return students_[index];</div><div class="cl liv" data-i="70">}</div><div class="cl liv" data-i="71">int Roster::index_of(const std::string&amp; id) const {</div><div class="cl liv" data-i="72">    for (int i = 0; i &lt; size_; ++i) {</div><div class="cl liv" data-i="73">        if (students_[i].id == id) {</div><div class="cl liv" data-i="74">            return i;</div><div class="cl liv" data-i="75">        }</div><div class="cl liv" data-i="76">    }</div><div class="cl liv" data-i="77">    return -1;</div><div class="cl liv" data-i="78">}</div></div><div class="watch" id="wlive1"></div><script>STEPDATA["live1"]=[{"at": 39, "part": 0, "label": "the fields", "note": {"src": "Roster::Roster() : students_(nullptr), size_(0), capacity_(0) {}", "what": "The empty roster. Three fields set, and not one byte of heap taken.", "why": ["<code>Student* students_</code> (a pointer to a Student, or to the first of many) is the array &mdash; or nothing yet.", "<code>nullptr</code> is the honest value for &ldquo;points at nothing&rdquo;; <code>delete[]</code> on it later is legal and does nothing.", "<code>size_</code> is how many students are really here. <code>capacity_</code> is how many fit.", "The invariant every function this week must leave true: <code>0 &lt;= size_ &lt;= capacity_</code>."], "aside": ["Three fields, three zeros, no <code>new</code>. An empty roster that allocates is a bug you would never see."]}, "to": 39}, {"at": 40, "part": 1, "label": "constructor 1 of 3 — reserve", "note": {"src": "Roster::Roster(int capacity)", "what": "Reserve the seats now, fill them later. This is the first <code>new[]</code> of the semester.", "why": ["<code>new Student[capacity_]</code> asks for that many Students at run time and hands back the address of the first.", "This is the line a fixed array cannot do: <code>Student s[capacity]</code> is not legal C++ when capacity is a variable.", "<code>size_</code> stays <b>0</b>. The seats exist; nobody is sitting in them.", "<code>mem::note_alloc(capacity_)</code> tells <code>--memory</code> what just happened. It cannot see <code>new[]</code> on its own."], "trap": ["A negative capacity would ask <code>new[]</code> for a negative count, so it is clamped to 0 before anything is allocated."], "more": {"title": "why the size has to be decided here and not in the type", "body": [{"p": "A section holds twelve students, or four hundred. The number comes from <code>data/sections_12.csv</code>, which is read while the program runs."}, {"art": "int cap = section.seat_cap();   // read from a file\n\nStudent fixed[cap];             // NOT legal C++\nStudent* heap = new Student[cap];   // this is\n"}, {"p": "The first line needs <code>cap</code> to be known while the compiler is running. It is not &mdash; it is known while <i>the program</i> is running, and those are different moments. That gap is the whole reason the heap exists, and it is the first time this course has forced it rather than offered it."}]}}, "to": 46}, {"at": 47, "part": 2, "label": "constructor 2 of 3 — from an array", "note": {"src": "Roster::Roster(const Student* source, int count)", "what": "Same allocate, then copy the students in one at a time.", "why": ["<code>const Student* source</code> (a pointer to Students we promise not to change) is where they come from.", "Allocate first, copy second. The loop runs <code>capacity_</code> times, one <code>Student</code> per pass.", "<code>size_ = capacity_</code> at the end: this roster arrives full.", "<code>students_[i] = source[i]</code> copies two strings. <code>Student</code> has no pointers, so the compiler's copy is already correct."], "trap": ["This copies the students, not the array. The caller's array is untouched and still theirs to free."]}, "to": 57}, {"at": 58, "part": 3, "label": "the destructor", "note": {"src": "Roster::~Roster()", "what": "One line, and it is the reason the other three were allowed to allocate.", "why": ["<code>delete[]</code>, not <code>delete</code> &mdash; the array form, because <code>new[]</code> made it. Mismatching them is undefined behaviour.", "Nobody calls this. It runs on its own at the closing brace of the scope the Roster lives in.", "<code>mem::note_free(capacity_)</code> balances the <code>note_alloc</code>, which is what makes <code>--memory</code> read zero.", "Run <code>./build/registrar --memory</code> and watch the count drop at <code>--- leaving the scope ---</code>."], "trap": ["<code>delete[] nullptr</code> is fine and does nothing, so the empty roster needs no special case."], "more": {"title": "what you are about to watch --memory do", "body": [{"p": "Three readings, and the middle one is the surprising one:"}, {"art": "live student slots at the start: 0\n\n--- inside the scope ---\nbuilt a roster of 12 from an existing array\nlive student slots: 12\ndropped S1006, size is now 11\nlive student slots: 12   <- drop() removes a student, not an allocation\n--- leaving the scope ---\n\nlive student slots after the scope: 0\nnew[] calls: 1   delete[] calls: 1\n"}, {"p": "<b>12 after the drop, not 11.</b> <code>drop()</code> takes a student out of the roster; it does not give memory back. The seats are still rented. That distinction is Section 3, and it is the one students most often get wrong by reaching for <code>delete[]</code> inside <code>drop()</code>."}, {"p": "The last two lines are the pairing. One <code>new[]</code>, one <code>delete[]</code>, nothing left live &mdash; and you never wrote a line that called the destructor."}]}}, "to": 63}, {"at": 64, "part": 4, "label": "at() — given, not typed", "note": {"src": "const Student& Roster::at(int index) const {", "what": "Ships complete. Read it, do not type it &mdash; bounds checking is not this week's subject.", "why": ["It is here so the tests can read a roster without reaching into <code>students_</code> themselves.", "Out of range throws <code>std::out_of_range</code> rather than quietly reading memory you do not own.", "Note what it checks against: <code>size_</code>, not <code>capacity_</code>. Slots past <code>size_</code> exist but mean nothing."]}, "to": 70}, {"at": 71, "part": 5, "label": "index_of", "note": {"src": "int Roster::index_of(const std::string& id) const", "what": "A straight walk from the front. Where is this student, or isn't she here?", "why": ["<code>const std::string& id</code> (a reference to a string we will not change) &mdash; no copy to look something up.", "The loop stops at <code>size_</code>, <b>not</b> <code>capacity_</code>. Past <code>size_</code> the slots are built but meaningless.", "<code>-1</code> for not found, which is why <code>contains()</code> can be one line in the header.", "This is O(n) and that is fine at twelve. Week 9 is where that stops being fine."], "trap": ["Loop to <code>capacity_</code> and you will match a blank id in an unused slot, and report a student who was never enrolled."]}, "to": 78}];STEPPARTS["live1"]=[{"label": "the fields", "at": 39, "to": 39, "first": 0, "file": "Roster.cpp", "close": null, "typed": true, "todo": "1", "idx": 0}, {"label": "constructor 1 of 3 — reserve", "at": 40, "to": 46, "first": 1, "file": "Roster.cpp", "close": null, "typed": true, "todo": "2", "idx": 1}, {"label": "constructor 2 of 3 — from an array", "at": 47, "to": 57, "first": 2, "file": "Roster.cpp", "close": null, "typed": true, "todo": "3", "idx": 2}, {"label": "the destructor", "at": 58, "to": 63, "first": 3, "file": "Roster.cpp", "close": null, "typed": true, "todo": "4", "idx": 3}, {"label": "at() — given, not typed", "at": 64, "to": 70, "first": 4, "file": "Roster.cpp", "close": null, "typed": false, "todo": null, "idx": 4}, {"label": "index_of", "at": 71, "to": 78, "first": 5, "file": "Roster.cpp", "close": null, "typed": true, "todo": "5", "idx": 5}];</script></section><section class="panel hide" id="style"><h2><code>include/Roster.h</code> against the house style</h2><p><code>include/Timer.h</code> shipped in your repo on day one as the worked example &mdash; it exists to show the shape, and your project is marked partly on &ldquo;proper use of classes, headers and source files&rdquo;. These are the five things that means, run against <code>include/Roster.h</code> just now:</p><table><thead><tr><th>The marking point</th><th></th><th>In <code>include/Roster.h</code></th></tr></thead><tbody><tr><td><code>#pragma once</code> at the top</td><td class='ok'>PASS</td><td>line 1</td></tr><tr><td>Declared here, <b>defined</b> in the <code>.cpp</code></td><td class='note'>AS WRITTEN</td><td>5 one-line accessors inline, e.g. <code>int size() const { return size_; }</code> &mdash; normal for trivial getters. Anything longer than one line belongs in the <code>.cpp</code></td></tr><tr><td>A comment saying what the class is for</td><td class='ok'>PASS</td><td>29 comment lines</td></tr><tr><td>A comment on each public method</td><td class='ok'>PASS</td><td>11 public method(s), 29 comment lines</td></tr><tr><td>Members named with a trailing underscore</td><td class='ok'>PASS</td><td><code>students_</code>, <code>size_</code>, <code>capacity_</code></td></tr></tbody></table><p><b>These are the checks your own headers are read against</b> &mdash; from Keystone 3 on you add headers of your own.</p><p>The one marked <i>as written</i> is worth understanding rather than copying blindly. <code>Timer.h</code> says a class is declared in the header and defined in the <code>.cpp</code>; this file keeps four one-line getters in the header anyway, because that is ordinary C++ and it is what lets the compiler inline them. The working rule: <b>if the body does not fit on the one line, it goes in the <code>.cpp</code></b>.</p><p style='color:var(--muted)'>Open <code>include/Timer.h</code> beside this. It is short, it is commented, and it is the only file in the repo you are explicitly invited to copy.</p></section></div>
+
+<script>
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(o =>
+    o.setAttribute("aria-selected", o === t ? "true" : "false"));
+  document.querySelectorAll("#panels > section").forEach(s =>
+    s.classList.toggle("hide", s.id !== t.dataset.p));
+  lockHeights(t.dataset.p);   /* nothing can be measured until it is visible */
+}));
+
+/* tab 1: the repository tree. FILES and KIND are emitted with the markup. */
+let filter = "new", cur = FILES.find(f => f.new).path;
+function visible() {
+  return FILES.filter(f => filter === "all" ? true
+                         : filter === "new" ? f.new : f.kind === filter);
+}
+function render() {
+  const f = FILES.find(x => x.path === cur), k = KIND[f.kind];
+  document.getElementById("detail").innerHTML =
+    (f.new ? '<span class="badge" style="background:#4527a0;color:#fff">NEW THIS WEEK</span> ' : "")
+    + '<span class="badge" style="background:' + k.tint + ';color:' + k.color + '">'
+      + k.label + '</span>'
+    + '<h3><code>' + f.path + '</code></h3>'
+    + '<p class="sub">' + f.title + '</p>'
+    + '<div class="own" style="background:' + k.tint + ';color:' + k.color + '"><b>'
+      + k.blurb + '</b></div>'
+    + '<ul>' + f.notes.map(n => '<li>' + n + '</li>').join("") + '</ul>'
+    + '<p style="color:var(--muted);font-size:.9rem">' + f.size + '</p>';
+  document.querySelectorAll(".f").forEach(b =>
+    b.setAttribute("aria-current", b.dataset.p === cur ? "true" : "false"));
+}
+function applyFilter() {
+  document.querySelectorAll(".f").forEach(b => {
+    const f = FILES.find(x => x.path === b.dataset.p);
+    b.classList.toggle("hide", !visible().includes(f));
+  });
+  document.querySelectorAll(".group").forEach(g => {
+    let nx = g.nextElementSibling, any = false;
+    while (nx && nx.classList.contains("f")) {
+      if (!nx.classList.contains("hide")) any = true;
+      nx = nx.nextElementSibling;
+    }
+    g.classList.toggle("hide", !any);
+  });
+  const vis = visible();
+  if (vis.length && !vis.some(f => f.path === cur)) cur = vis[0].path;
+  render();
+}
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+  filter = c.dataset.f;
+  document.querySelectorAll(".chip").forEach(o =>
+    o.setAttribute("aria-pressed", o === c ? "true" : "false"));
+  applyFilter();
+}));
+document.getElementById("nav").addEventListener("click", e => {
+  const b = e.target.closest(".f");
+  if (b) { cur = b.dataset.p; render(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  if (document.querySelector('.tab[data-p="tree"]').getAttribute("aria-selected") !== "true") return;
+  const vis = visible(), i = vis.findIndex(f => f.path === cur);
+  cur = vis[e.key === "ArrowDown" ? Math.min(i + 1, vis.length - 1)
+                                  : Math.max(i - 1, 0)].path;
+  render();
+  document.querySelector('.f[data-p="' + CSS.escape(cur) + '"]')
+          .scrollIntoView({block: "nearest"});
+  e.preventDefault();
+});
+applyFilter();   /* not render(): this is what honours the default filter */
+
+/* The LIVE tabs: one part highlighted at a time, driven by STEPDATA.
+   Modelled on the CT steppers' LINE_INFO -- a note names the source line it
+   describes, so it cannot slide onto the wrong code. */
+const STEPAT = {};
+function paintStep(pid, quiet) {
+  const steps = STEPDATA[pid]; if (!steps) return;
+  const k = STEPAT[pid] || 0, st = steps[k];
+
+  /* Show the whole PART, and highlight the step inside it. Showing only the
+     step meant `public:` and the other lines of a part never appeared at all;
+     showing the whole file meant scrolling. The part is the unit that fits. */
+  const part = (STEPPARTS[pid] || []).find(p => st.part === p.idx) || st;
+  const shows = i => (i >= part.at && i <= part.to) || i === part.close;
+  const lit   = i => (i >= st.at && i <= st.to) || i === st.close;
+  document.querySelectorAll('#c' + pid + ' .cl').forEach(d => {
+    const i = +d.dataset.i;
+    d.classList.toggle('hide', !shows(i));
+    d.classList.toggle('on', lit(i));
+  });
+
+  /* The closing brace is shown with the line that opens the block, so the
+     selection is not contiguous. Mark the jump rather than silently running
+     two distant lines together. */
+  document.querySelectorAll('#c' + pid + ' .elide').forEach(e => e.remove());
+  const vis = [...document.querySelectorAll('#c' + pid + ' .cl')]
+                .filter(d => !d.classList.contains('hide'));
+  for (let k = 1; k < vis.length; k++) {
+    if (+vis[k].dataset.i === +vis[k - 1].dataset.i + 1) continue;
+    const e = document.createElement('div');
+    e.className = 'elide';
+    e.textContent = '⋮';
+    vis[k].insertAdjacentElement('beforebegin', e);
+  }
+  /* A file caption only earns its place if a line under it is showing. */
+  document.querySelectorAll('#c' + pid + ' .fileline').forEach(f => {
+    let nx = f.nextElementSibling, any = false;
+    while (nx && !nx.classList.contains('fileline')) {
+      if (nx.classList.contains('cl') && !nx.classList.contains('hide')) any = true;
+      nx = nx.nextElementSibling;
+    }
+    f.classList.toggle('hide', !any);
+  });
+  document.querySelectorAll('#p' + pid + ' .part').forEach(b =>
+    b.setAttribute('aria-selected',
+      +b.dataset.k === (STEPPARTS[pid][st.part] || {}).first ? 'true' : 'false'));
+  const n = st.note;
+
+  /* The band goes IN the listing, under the line it describes -- one place to
+     look while talking, instead of eyes bouncing to a panel and back. */
+  const old = document.querySelector('#c' + pid + ' .band');
+  if (old) old.remove();
+  /* After the step's LAST line, not its first. Anchoring to the first line
+     dropped the band into the middle of the constructor's two-line
+     declaration, splitting one statement across an explanation. */
+  let last = (st.close !== undefined && st.close !== null)
+               ? st.close : st.to;
+  while (last > st.at && !document.querySelector(
+      '#c' + pid + ' .cl[data-i="' + last + '"]')) last--;
+  const anchor = document.querySelector(
+    '#c' + pid + ' .cl[data-i="' + last + '"]');
+  if (anchor) {
+    const band = document.createElement('div');
+    band.className = 'band';
+    const txt = document.createElement('span');
+    txt.innerHTML = n.what;        /* notes carry <code>/<b>, not plain text */
+    band.appendChild(txt);
+    anchor.insertAdjacentElement('afterend', band);
+  }
+
+  /* The detail box carries only what does not fit in the band. With neither
+     a why nor a trap it would render as an empty bordered rectangle, so it
+     is hidden rather than left sitting there. */
+  const w = document.getElementById('w' + pid);
+  const bullets = v => Array.isArray(v)
+    ? '<ul>' + v.map(x => '<li>' + x + '</li>').join('') + '</ul>'
+    : '<p>' + v + '</p>';
+  w.innerHTML = (n.why ? bullets(n.why) : '')
+    + (n.trap ? '<div class="trap"><b>Watch out</b>' + bullets(n.trap) + '</div>' : '')
+    + (n.aside ? '<div class="aside">' + bullets(n.aside) + '</div>' : '')
+    + (n.more ? '<details class="more"><summary>More detail &mdash; '
+              + (n.more.title || 'how it works') + '</summary>'
+              + n.more.body.map(b => b.svg
+                  ? '<figure class="fig">' + b.svg
+                    + (b.cap ? '<figcaption>' + b.cap + '</figcaption>' : '')
+                    + '</figure>'
+                  : b.art
+                  ? '<pre class="art">' + b.art + '</pre>'
+                  : (b.h ? '<h5>' + b.h + '</h5>' : '')
+                    + (b.p ? '<p>' + b.p + '</p>' : '')
+                    + (b.ul ? '<ul>' + b.ul.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '')
+                ).join('')
+              + '</details>' : '');
+  w.classList.toggle('ghost', !w.innerHTML);
+  document.getElementById('n' + pid).textContent =
+      st.label + ' — step ' + (k + 1) + ' of ' + steps.length;
+  const first = document.querySelector('#c' + pid + ' .cl[data-i="' + st.at + '"]');
+  if (first && !quiet) first.scrollIntoView({block: 'nearest'});
+}
+
+/* Hold the layout still between steps.
+
+   Parts are different lengths, the band's height follows its note, and the
+   detail box disappears on a step with no why -- so Next moved every element
+   on the page. On a projector that is genuinely hard to follow: the line you
+   were reading is somewhere else by the time you look back.
+
+   So both panes are pinned to their TALLEST step. Measured rather than
+   guessed, because the real heights depend on where lines wrap, which depends
+   on the window. The loop paints each step with scrolling suppressed, reads
+   the height, and puts the original step back. No frame is painted in
+   between, so none of it is visible. */
+const LOCKED = {};
+function lockHeights(pid) {
+  const steps = STEPDATA[pid];
+  if (!steps || LOCKED[pid]) return;
+  const code = document.getElementById('c' + pid),
+        watch = document.getElementById('w' + pid);
+  if (!code || !code.offsetParent) return;   /* tab not on screen yet */
+
+  const save = STEPAT[pid] || 0;
+  code.style.minHeight = watch.style.minHeight = '';
+  let hc = 0, hw = 0;
+  for (let i = 0; i < steps.length; i++) {
+    STEPAT[pid] = i;
+    paintStep(pid, true);
+    hc = Math.max(hc, code.scrollHeight);
+    hw = Math.max(hw, watch.scrollHeight);
+  }
+  STEPAT[pid] = save;
+  code.style.minHeight = hc + 'px';
+  watch.style.minHeight = hw + 'px';
+  LOCKED[pid] = true;
+  paintStep(pid, true);
+}
+
+/* Wrapping changes with the window, so the measurements do too. */
+let rsz;
+addEventListener('resize', () => {
+  clearTimeout(rsz);
+  rsz = setTimeout(() => {
+    Object.keys(LOCKED).forEach(k => {
+      LOCKED[k] = false;
+      const c = document.getElementById('c' + k),
+            w = document.getElementById('w' + k);
+      if (c) c.style.minHeight = '';
+      if (w) w.style.minHeight = '';
+    });
+    const t = document.querySelector('.tab[aria-selected="true"]');
+    if (t) lockHeights(t.dataset.p);
+  }, 180);
+});
+Object.keys(STEPDATA).forEach(pid => {
+  STEPAT[pid] = 0;
+  document.querySelectorAll('#' + pid + ' [data-nav]').forEach(b =>
+    b.addEventListener('click', () => {
+      const n = STEPDATA[pid].length;
+      STEPAT[pid] = b.dataset.nav === 'next'
+        ? Math.min(STEPAT[pid] + 1, n - 1) : Math.max(STEPAT[pid] - 1, 0);
+      paintStep(pid);
+    }));
+  document.querySelectorAll('#p' + pid + ' .part').forEach(b =>
+    b.addEventListener('click', () => {
+      STEPAT[pid] = +b.dataset.k; paintStep(pid);
+    }));
+  paintStep(pid);
+});
+lockHeights((document.querySelector('.tab[aria-selected="true"]') || {})
+              .dataset?.p);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const t = document.querySelector('.tab[aria-selected="true"]');
+  if (!t || !STEPDATA[t.dataset.p]) return;
+  const pid = t.dataset.p, n = STEPDATA[pid].length;
+  STEPAT[pid] = e.key === 'ArrowRight'
+    ? Math.min(STEPAT[pid] + 1, n - 1) : Math.max(STEPAT[pid] - 1, 0);
+  paintStep(pid); e.preventDefault();
+});
+</script>
