@@ -5,6 +5,14 @@
   :root { --ink:#2c3e50; --muted:#555; --line:#d9dde3; --bg:#f6f7f9;
           --brand:#4527a0; --brand-dark:#311b92; }
   * { box-sizing: border-box; }
+  /* Keep the scrollbar gutter whether or not a scrollbar is needed, so the
+     content width never changes. lockHeights() measures every step with the
+     code pane's min-height cleared, which makes the page briefly short
+     enough to lose its scrollbar -- the measuring pass ran ~15px wider than
+     the finished page, one note came out a wrapped line shorter than it
+     really is, and the lock was 24px under. Only visible below the 980px
+     breakpoint, which is why three screenshots at 1400 never showed it. */
+  html { overflow-y: scroll; scrollbar-gutter: stable; }
   body { margin:0; padding:1.1rem 1.4rem 2rem; background:var(--bg); color:var(--ink);
          font-family:"Segoe UI",system-ui,sans-serif; line-height:1.6; }
   header { background:linear-gradient(135deg,var(--brand-dark),var(--brand));
@@ -469,8 +477,17 @@ function lockHeights(pid) {
   for (let i = 0; i < steps.length; i++) {
     STEPAT[pid] = i;
     paintStep(pid, true);
-    hc = Math.max(hc, code.scrollHeight);
-    hw = Math.max(hw, watch.scrollHeight);
+    /* The BORDER box, not scrollHeight. Everything here is box-sizing:
+       border-box, so min-height is read as a border-box figure -- while
+       scrollHeight reports the CONTENT box and leaves out the border. .watch
+       has a 1px top and bottom, so the lock came out 2px short and every step
+       whose content cleared that margin still moved: week 11's notes pane
+       measured 234, 233, 232 against a 232px lock. Two pixels per step is
+       invisible in a screenshot and perfectly visible as a twitch when you
+       click Next. ceil, because a fractional height rounds down and reopens
+       the same gap one pixel at a time. */
+    hc = Math.max(hc, Math.ceil(code.getBoundingClientRect().height));
+    hw = Math.max(hw, Math.ceil(watch.getBoundingClientRect().height));
   }
   STEPAT[pid] = save;
   code.style.minHeight = hc + 'px';
