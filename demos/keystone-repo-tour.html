@@ -1,161 +1,341 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CS 2420 &middot; What is in your Keystone repository</title>
+<title>CS 2420 &middot; Keystone 1 &mdash; starting your repository</title>
 <style>
-  :root {
-    --ink: #2c3e50; --muted: #555; --line: #d9dde3; --bg: #f6f7f9;
-    --brand: #4527a0; --brand-dark: #311b92;
-  }
+  :root { --ink:#2c3e50; --muted:#555; --line:#d9dde3; --bg:#f6f7f9;
+          --brand:#4527a0; --brand-dark:#311b92; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 1.1rem 1.4rem 2rem; background: var(--bg);
-         color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif;
-         line-height: 1.6; }
-  header { background: linear-gradient(135deg,var(--brand-dark),var(--brand));
-           color: #fff; border-radius: 12px; padding: 1.3rem 1.6rem; }
-  header h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
-  header p { margin: 0; font-size: .97rem; opacity: .94; }
-  .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .9rem;
-             align-items: center; }
-  .chip { border: 2px solid var(--line); background: #fff; border-radius: 999px;
-          padding: .4rem .95rem; font: inherit; font-size: .92rem; cursor: pointer; }
-  .chip[aria-pressed="true"] { border-color: var(--brand); background: #ede7f6;
-                               font-weight: 700; }
-  .cols { display: grid; grid-template-columns: minmax(300px, 25%) 1fr; gap: 1.1rem;
-          align-items: start; }
-  .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; }
-  nav { padding: .6rem; max-height: 78vh; overflow-y: auto; }
-  .group { font-size: .76rem; letter-spacing: .06em; text-transform: uppercase;
-           color: var(--muted); margin: .8rem 0 .3rem .55rem; }
-  .group:first-child { margin-top: .2rem; }
-  .f { display: flex; align-items: center; gap: .5rem; width: 100%; text-align: left;
-       border: 0; background: none; font: inherit; padding: .42rem .55rem;
-       border-radius: 7px; cursor: pointer; color: var(--ink); }
-  .f:hover { background: #f0edf7; }
-  .f[aria-current="true"] { background: #ede7f6; font-weight: 700;
-                            box-shadow: inset 3px 0 0 var(--brand); }
-  .f code { font-size: .9rem; }
-  .dot { width: .6rem; height: .6rem; border-radius: 50%; flex: 0 0 auto; }
-  /* A utility class, and it has to beat whatever it lands on. `.hide` and
-     `.f` are both single-class selectors, so the one written LATER wins --
-     and `.f { display:flex }` was later, which meant every "hidden" file
-     carried the class and went on being drawn. !important takes ordering
-     out of it for good. check_css() below fails the build without it. */
-  .hide { display: none !important; }
-  main { padding: 1.3rem 1.6rem 1.5rem; min-height: 60vh; }
-  .badge { display: inline-block; font-size: .72rem; font-weight: 700;
-           letter-spacing: .07em; padding: .2rem .6rem; border-radius: 999px; }
+  /* Keep the scrollbar gutter whether or not a scrollbar is needed, so the
+     content width never changes. lockHeights() measures every step with the
+     code pane's min-height cleared, which makes the page briefly short
+     enough to lose its scrollbar -- the measuring pass ran ~15px wider than
+     the finished page, one note came out a wrapped line shorter than it
+     really is, and the lock was 24px under. Only visible below the 980px
+     breakpoint, which is why three screenshots at 1400 never showed it. */
+  html { overflow-y: scroll; scrollbar-gutter: stable; }
+  body { margin:0; padding:1.1rem 1.4rem 2rem; background:var(--bg); color:var(--ink);
+         font-family:"Segoe UI",system-ui,sans-serif; line-height:1.6; }
+  header { background:linear-gradient(135deg,var(--brand-dark),var(--brand));
+           color:#fff; border-radius:12px; padding:1.3rem 1.6rem; }
+  header h1 { margin:0 0 .25rem; font-size:1.5rem; }
+  header p { margin:0; font-size:.97rem; opacity:.94; }
+  .tabs { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 .9rem; }
+  .tab { border:2px solid var(--line); background:#fff; border-radius:999px;
+         padding:.4rem 1rem; font:inherit; font-size:.92rem; cursor:pointer; }
+  .tab[aria-selected="true"] { border-color:var(--brand); background:#ede7f6; font-weight:700; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:12px;
+           padding:1.3rem 1.6rem 1.5rem; }
+  .legend { display:flex; flex-wrap:wrap; gap:.6rem; margin:0 0 1rem; }
+  .key { display:flex; gap:.45rem; align-items:center; font-size:.92rem;
+         padding:.35rem .75rem; border-radius:8px; }
+  .sw { width:.85rem; height:.85rem; border-radius:3px; flex:0 0 auto; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0 1.2rem; }
+  th,td { border:1px solid var(--line); padding:.55rem .7rem; text-align:left;
+          font-size:1rem; vertical-align:top; }
+  th { background:#f4f1fa; }
+  code { font-size:.95em; }
+  pre { background:#1a1a2e; border-radius:9px; overflow-x:auto; margin:.4rem 0 1.3rem;
+        padding:.2rem 0; }
   /* Cascadia Code renders -> as a single arrow glyph. In a C++ course
      that is actively harmful: `this->id` appeared as `this→id`, and
      the arrow is not a character anyone can type. Off everywhere code
      is shown -- it also fuses != and <= and ::. */
   code, kbd, pre, .ln, .cl, .elide, .band, .art, .fname, h3
     { font-variant-ligatures:none; }
-  main h2 { margin: .6rem 0 .1rem; font-size: 1.45rem; font-family: ui-monospace,
-            "Cascadia Code", Consolas, monospace; word-break: break-all; }
-  .sub { margin: 0 0 .2rem; font-size: 1.08rem; color: var(--muted); }
-  .own { margin: .5rem 0 1rem; font-size: .93rem; padding: .55rem .8rem;
-         border-radius: 8px; }
-  main li { margin-bottom: .55rem; }
-  main ul { padding-left: 1.25rem; margin: 0 0 1.1rem; }
-  pre { background: #1a1a2e; color: #e8e8f0; padding: .9rem 1.1rem;
-        border-radius: 9px; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
-  .peek { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase;
-          color: var(--muted); margin: 0 0 .35rem; }
-  kbd { background: #fff; border: 1px solid var(--line); border-bottom-width: 2px;
-        border-radius: 5px; padding: .05rem .35rem; font-size: .85rem; }
-  footer { margin-top: 1rem; font-size: .9rem; color: var(--muted); }
-  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; }
-                              nav { max-height: 44vh; } }
+  .ln { display:block; font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+        font-size:.84rem; line-height:1.55; padding:0 1rem 0 .4rem;
+        border-left:4px solid transparent; white-space:pre; color:#cfd2dc; }
+  .ln.live { border-left-color:#4e9ad6; background:rgba(78,154,214,.16); color:#eaf2f8; }
+  .ln.fin  { border-left-color:#49c07e; background:rgba(73,192,126,.16); color:#f2fbf4; }
+  .ln.todo { background:rgba(73,192,126,.34); font-weight:700; color:#fff; }
+  h2 { font-size:1.3rem; margin:1.4rem 0 .5rem; }
+  h2:first-child { margin-top:.2rem; }
+  h3 { font-size:1.05rem; margin:1.3rem 0 .4rem; font-family:ui-monospace,Consolas,monospace; }
+  .ok { color:#1c7e45; font-weight:700; }
+  .no { color:#c0392b; font-weight:700; }
+  .note { color:#a95c19; font-weight:700; }
+  /* A utility class, and it has to beat whatever it lands on. `.hide` and
+     `.f` are both single-class selectors, so the one written LATER wins --
+     and `.f { display:flex }` was later, which meant every "hidden" file
+     carried the class and went on being drawn. !important takes ordering
+     out of it for good. check_css() below fails the build without it. */
+  .hide { display:none !important; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; }
+  @media (max-width:880px){ .two { grid-template-columns:1fr; } }
+  footer { margin-top:1rem; font-size:.9rem; color:var(--muted); }
+
+  /* the repository tree on tab 1 */
+  .filters { display:flex; flex-wrap:wrap; gap:.5rem; margin:.9rem 0;
+             align-items:center; }
+  .chip { border:2px solid var(--line); background:#fff; border-radius:999px;
+          padding:.38rem .9rem; font:inherit; font-size:.9rem; cursor:pointer; }
+  .chip[aria-pressed="true"] { border-color:var(--brand); background:#ede7f6;
+                               font-weight:700; }
+  .cols { display:grid; grid-template-columns:minmax(290px,26%) 1fr; gap:1.1rem;
+          align-items:start; }
+  .sub-panel { border:1px solid var(--line); border-radius:11px; background:#fff; }
+  nav.sub-panel { padding:.55rem; max-height:66vh; overflow-y:auto; }
+  .detail { padding:1.15rem 1.4rem 1.3rem; min-height:46vh; }
+  .peek { font-size:.8rem; letter-spacing:.06em; text-transform:uppercase;
+          color:var(--muted); margin:0 0 .35rem; }
+  .peekpre { background:#1a1a2e; color:#e8e8f0; padding:.9rem 1.1rem;
+             border-radius:9px; overflow-x:auto; font-size:.88rem; line-height:1.5; }
+  .group { font-size:.74rem; letter-spacing:.06em; text-transform:uppercase;
+           color:var(--muted); margin:.75rem 0 .25rem .5rem; }
+  .group:first-child { margin-top:.15rem; }
+  .f { display:flex; align-items:center; gap:.45rem; width:100%; text-align:left;
+       border:0; background:none; font:inherit; padding:.38rem .5rem;
+       border-radius:7px; cursor:pointer; color:var(--ink); }
+  .f:hover { background:#f0edf7; }
+  .f[aria-current="true"] { background:#ede7f6; font-weight:700;
+                            box-shadow:inset 3px 0 0 var(--brand); }
+  .dot { width:.58rem; height:.58rem; border-radius:50%; flex:0 0 auto; }
+  .new { margin-left:auto; font-size:.64rem; font-weight:800; letter-spacing:.07em;
+         background:#4527a0; color:#fff; border-radius:999px; padding:.1rem .42rem; }
+  .badge { display:inline-block; font-size:.7rem; font-weight:700;
+           letter-spacing:.07em; padding:.18rem .58rem; border-radius:999px; }
+  .detail h3 { margin:.55rem 0 .1rem; font-size:1.3rem; word-break:break-all; }
+  .detail .sub { margin:0; font-size:1.05rem; color:var(--muted);
+                 font-family:"Segoe UI",system-ui,sans-serif; }
+  .own { margin:.55rem 0 .9rem; font-size:.92rem; padding:.5rem .75rem;
+         border-radius:8px; }
+  .detail ul { padding-left:1.2rem; margin:0 0 .9rem; }
+  .detail li { margin-bottom:.5rem; }
+  kbd { background:#fff; border:1px solid var(--line); border-bottom-width:2px;
+        border-radius:5px; padding:.05rem .33rem; font-size:.85rem; }
+  @media (max-width:880px){ .cols { grid-template-columns:1fr; }
+                            nav.sub-panel { max-height:38vh; } }
+
+  /* tab 2: one section at a time, in a fixed stage */
+  .stepbar { display:flex; gap:.5rem; align-items:center; margin:0 0 .8rem; }
+  .ctl { border:2px solid var(--line); background:#fff; border-radius:8px;
+         padding:.4rem .95rem; font:inherit; font-size:.92rem; cursor:pointer; }
+  .ctl.primary { border-color:var(--brand); background:#ede7f6; font-weight:700; }
+  .count { color:var(--muted); font-size:.92rem; margin-left:.3rem; }
+  .filerow { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center;
+              margin:0 0 .5rem; }
+  .fname { font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+           font-size:.78rem; letter-spacing:.04em; color:#fff;
+           background:var(--brand); border-radius:6px; padding:.22rem .55rem;
+           flex:0 0 auto; margin-right:.2rem; }
+  .parts { display:flex; flex-wrap:wrap; gap:.4rem; margin:0 0 .8rem; }
+  .part { border:2px solid var(--line); background:#fff; border-radius:8px;
+          padding:.34rem .75rem; font:inherit; font-size:.86rem;
+          cursor:pointer; color:var(--ink); }
+  .part > b { font-size:.74rem; letter-spacing:.03em; margin-right:.2rem; }
+  .part:hover { filter:brightness(.97); }
+  /* The selected chip has to be findable from the back of the room, and a
+     2px outline around an already-bordered chip was not. It flips to a
+     filled chip with white text, a white gap, then a brand ring -- so the
+     ring shows on the blue fill AND the purple one.
+
+     Only PAINT properties change on selection: fill, text colour, border
+     COLOUR, shadow, transform. Nothing here alters width. font-weight did,
+     and a bolder label can re-wrap the chip row and move every element
+     below it -- which the height lock cannot absorb, because it measures
+     the code and notes panes and not the chips above them. */
+  .part[aria-selected="true"] {
+      box-shadow:0 0 0 2px #fff, 0 0 0 5px var(--brand),
+                 0 5px 12px rgba(26,26,46,.3);
+      transform:translateY(-2px); }
+  .part.typed[aria-selected="true"]  { background:#2573a7; color:#fff;
+                                       border-color:#2573a7; }
+  .part.review[aria-selected="true"] { background:#4527a0; color:#fff;
+                                       border-color:#4527a0;
+                                       font-style:italic; }
+  /* TYPED: you write this on camera. REVIEW: it ships complete, you read it.
+     Fill versus outline rather than two hues -- a projector washes hues out. */
+  .part.typed  { background:#dbeafe; border-color:#2573a7; color:#17405e; }
+  .part.review { background:#fff; border-color:#c9ced6; color:#6e6e6e;
+                 font-style:italic; }
+  .partkey { display:flex; flex-wrap:wrap; gap:.8rem; margin:0 0 .45rem;
+             font-size:.82rem; color:var(--muted); align-items:center; }
+  .partkey i { display:inline-block; width:.85rem; height:.85rem;
+               border-radius:3px; border:2px solid; vertical-align:-2px;
+               margin-right:.3rem; }
+  .partkey .t i { background:#dbeafe; border-color:#2573a7; }
+  .partkey .r i { background:#fff; border-color:#c9ced6; }
+  /* No max-height and no scrollbar: a part is a handful of lines, and if one
+     is ever long enough to need scrolling it wants splitting, not a scrollbar. */
+  .codewrap { background:#1a1a2e; border-radius:10px; padding:.6rem 0; }
+  .fileline { color:#8b93a7; font-size:.76rem; letter-spacing:.06em;
+              text-transform:uppercase; padding:.5rem 1.1rem .25rem;
+              font-family:"Segoe UI",system-ui,sans-serif; }
+  .cl { font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+        font-size:.87rem; line-height:1.6; color:#767e94; padding:0 1.1rem;
+        white-space:pre-wrap; overflow-wrap:break-word; cursor:pointer;
+        border-left:4px solid transparent; }
+  .cl:hover { background:#242442; }
+  .elide { color:#5a6179; font-family:ui-monospace,Consolas,monospace;
+           font-size:.87rem; line-height:1.3; padding:0 1.1rem 0 2.5rem;
+           user-select:none; }
+  .cl.on { color:#f2f4ff; background:rgba(124,92,214,.26); }
+  /* The left edge says which bucket a line is in, and stays visible while a
+     step is highlighted -- "is this mine to type?" is the question a student
+     has in front of the code, and the stepper was silent on it. */
+  .cl.liv { border-left-color:#4e9ad6; }
+  .cl.fin { border-left-color:#49c07e; }
+  .cl.liv.on { border-left-color:#8ec9f0; }
+  .cl.fin.on { border-left-color:#8ce0b4; }
+  .keyrow { display:flex; flex-wrap:wrap; gap:.9rem; margin:0 0 .5rem;
+            font-size:.84rem; color:var(--muted); }
+  .k { display:flex; align-items:center; gap:.35rem; }
+  .k > i { width:4px; height:14px; border-radius:2px; display:inline-block; }
+  .k.liv > i { background:#4e9ad6; }
+  .k.fin > i { background:#49c07e; }
+  .k.giv > i { background:#5a6179; }
+  /* The inline band, straight out of the CT steppers' `.calc`: the note sits
+     IN the listing, directly under the line it is about, rather than in a
+     panel underneath that you have to look away to read. */
+  .band { background:#f9e2af; color:#1e1e2e; font-weight:600;
+          display:flex; align-items:flex-start; gap:.55rem;
+          padding:.4rem .9rem; margin:.14rem 0;
+          border-left:4px solid #b8860b;
+          font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+          font-size:.87rem; line-height:1.55; }
+  .band::before { content:"THIS STEP"; font-size:.62rem; font-weight:800;
+                  letter-spacing:.06em; color:#6b4f04;
+                  background:rgba(0,0,0,.09); border-radius:3px;
+                  padding:.1em .34em; flex:0 0 auto; margin-top:.3em;
+                  font-family:"Segoe UI",system-ui,sans-serif; }
+  .band > span { min-width:0; white-space:pre-wrap; overflow-wrap:break-word; }
+  .lead { font-size:1.02rem; color:var(--muted); margin:0 0 1.1rem; }
+  .piece { margin:0 0 1.4rem; }
+  .piece h4 { margin:0 0 .35rem; font-size:.84rem; letter-spacing:.05em;
+              text-transform:uppercase; color:var(--muted);
+              font-family:"Segoe UI",system-ui,sans-serif; }
+  .piece pre { margin:0; background:#1a1a2e; color:#e8e8f0; border-radius:9px;
+               padding:.85rem 1.1rem; white-space:pre-wrap;
+               overflow-wrap:break-word; text-indent:-1.6rem;
+               padding-left:2.7rem; font-size:.88rem; line-height:1.55;
+               font-family:ui-monospace,"Cascadia Code",Consolas,monospace; }
+  .watch p { margin:.55rem 0 0; }
+  .watch ul { margin:.4rem 0 0; padding-left:1.25rem; }
+  .watch li { margin-bottom:.4rem; line-height:1.6; }
+  .watch li:last-child { margin-bottom:0; }
+  .trap > b, .aside > b { display:block; margin-bottom:.1rem; }
+  .more { margin:.8rem 0 0; border-top:1px solid var(--line); padding-top:.6rem; }
+  .more > summary { cursor:pointer; font-weight:700; color:var(--brand);
+                    font-size:.95rem; }
+  .more h5 { margin:.9rem 0 .2rem; font-size:.95rem; color:#1a1a2e; }
+  .more p { margin:.3rem 0 0; }
+  .more ul { margin:.3rem 0 0; padding-left:1.25rem; }
+  .more li { margin-bottom:.3rem; }
+  .fig { margin:.7rem 0 0; background:#fff; border:1px solid var(--line);
+         border-radius:10px; padding:.7rem .8rem; }
+  .fig svg { display:block; width:100%; height:auto; }
+  .fig figcaption { margin-top:.45rem; font-size:.88rem; color:var(--muted);
+                    text-align:center; }
+  .art { background:#1a1a2e; color:#e8e8f0; border-radius:9px; margin:.5rem 0 0;
+         padding:.8rem 1rem; font-family:ui-monospace,"Cascadia Code",Consolas,
+         monospace; font-size:.82rem; line-height:1.5; overflow-x:auto;
+         white-space:pre; }
+  .aside { border-left:4px solid #6e6e6e; background:#f4f4f6; color:#444;
+           padding:.5rem .8rem; border-radius:0 7px 7px 0; }
+  .trap { border-left:4px solid #a95c19; background:#fef5ec; color:#8a4a12;
+          padding:.5rem .8rem; border-radius:0 7px 7px 0; }
+  .why { margin:.6rem 0 0; border-left:5px solid var(--brand); background:#faf9fd;
+         border-radius:0 9px 9px 0; padding:.75rem 1.1rem; font-size:1rem;
+         line-height:1.65; white-space:pre-line; }
+  .why b { color:#311b92; }
+  .none { color:var(--muted); }
+  .sectabs { display:flex; flex-wrap:wrap; gap:.45rem; margin:.9rem 0 1rem; }
+  .sec { border:2px solid var(--line); background:#fff; border-radius:8px;
+         padding:.42rem .85rem; font:inherit; font-size:.9rem; cursor:pointer; }
+  .sec[aria-selected="true"] { border-color:var(--brand); background:#ede7f6;
+                               font-weight:700; }
+  .stage { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .side { border:1px solid var(--line); border-radius:11px; overflow:hidden;
+          display:flex; flex-direction:column; }
+  .side > h4 { margin:0; padding:.6rem .9rem; font-size:.93rem;
+               border-bottom:1px solid var(--line); }
+  .side.l > h4 { background:#eaf2f8; color:#2573a7; }
+  .side.r > h4 { background:#f2fbf4; color:#1c7e45; }
+  .side.t > h4 { background:#f4f4f6; color:#555; }
+  /* pre-wrap, not pre: the TODO comments are the instruction for the section
+     and they were running off the right edge of the pane, so the one line a
+     student most needs to read was the one they had to scroll sideways for.
+     Wrapped lines keep their indentation and are given a hanging indent so a
+     continuation is never mistaken for a new statement. */
+  .side pre { margin:0; border-radius:0; background:#1a1a2e; flex:1;
+              max-height:38vh; overflow-y:auto; overflow-x:hidden;
+              padding:.75rem .9rem; white-space:pre-wrap;
+              overflow-wrap:break-word; text-indent:-1.6rem;
+              padding-left:2.5rem;
+              font-size:.84rem; line-height:1.5; color:#e8e8f0;
+              font-family:ui-monospace,"Cascadia Code",Consolas,monospace; }
+  .side .none { padding:1rem .9rem; color:var(--muted); font-size:.94rem; }
+  .watch { margin-top:1rem; border:1px solid var(--line); border-left:5px solid
+           var(--brand); border-radius:10px; background:#faf9fd;
+           padding:.9rem 1.2rem; font-size:1rem; }
+  .watch b { color:#311b92; }
+  /* Empty, it keeps its space rather than collapsing. `display:none`
+     made the page jump every time a step happened to carry no why or
+     trap, which is the same shift as the code pane resizing. */
+  .watch.ghost { visibility:hidden; }
+  @media (max-width:980px){ .stage { grid-template-columns:1fr; }
+                            .side pre { max-height:26vh; } }
 </style>
 
 <header>
-  <h1>What is in your Keystone repository</h1>
-  <p>Twenty-one files arrived with it. Here is what each one is for, and &mdash;
-     more importantly &mdash; which ones are yours.</p>
+  <h1>Keystone 1 &mdash; starting your repository, step by step</h1>
+  <p>The four things done on camera, one tab each: what you type or click, what comes back, and why it matters.</p>
 </header>
 
-<div class="filters">
-  <span style="font-size:.92rem;color:var(--muted)">Show:</span>
-  <button class="chip" data-f="all" aria-pressed="true">All 21</button>
-  <button class="chip" data-f="given" aria-pressed="false">Given &middot; 18</button><button class="chip" data-f="yours" aria-pressed="false">Yours &middot; 1</button><button class="chip" data-f="model" aria-pressed="false">Example &middot; 2</button>
-  <span style="margin-left:auto;font-size:.9rem;color:var(--muted)">
-    <kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move</span>
-</div>
-
-<div class="cols">
-  <nav class="panel" id="nav" aria-label="Files"><div class="group">(root)</div>
-<button class="f" data-p=".gitignore"><span class="dot" style="background:#2573a7"></span><code>.gitignore</code></button>
-<button class="f" data-p="CMakeLists.txt"><span class="dot" style="background:#2573a7"></span><code>CMakeLists.txt</code></button>
-<button class="f" data-p="README.md"><span class="dot" style="background:#2573a7"></span><code>README.md</code></button>
-<button class="f" data-p="big-o-log.md"><span class="dot" style="background:#1c7e45"></span><code>big-o-log.md</code></button>
-<button class="f" data-p="catchup.py"><span class="dot" style="background:#2573a7"></span><code>catchup.py</code></button>
-<button class="f" data-p="handover.json"><span class="dot" style="background:#2573a7"></span><code>handover.json</code></button>
-<button class="f" data-p="scorecard.json"><span class="dot" style="background:#2573a7"></span><code>scorecard.json</code></button>
-<button class="f" data-p="sync.py"><span class="dot" style="background:#2573a7"></span><code>sync.py</code></button>
-<button class="f" data-p="weeks.json"><span class="dot" style="background:#2573a7"></span><code>weeks.json</code></button>
-<div class="group">.devcontainer</div>
-<button class="f" data-p=".devcontainer/devcontainer.json"><span class="dot" style="background:#2573a7"></span><code>devcontainer.json</code></button>
-<div class="group">data</div>
-<button class="f" data-p="data/catalog_12.csv"><span class="dot" style="background:#2573a7"></span><code>catalog_12.csv</code></button>
-<button class="f" data-p="data/catalog_5000.csv"><span class="dot" style="background:#2573a7"></span><code>catalog_5000.csv</code></button>
-<div class="group">include</div>
-<button class="f" data-p="include/Bench.h"><span class="dot" style="background:#2573a7"></span><code>Bench.h</code></button>
-<button class="f" data-p="include/Csv.h"><span class="dot" style="background:#2573a7"></span><code>Csv.h</code></button>
-<button class="f" data-p="include/Timer.h"><span class="dot" style="background:#a95c19"></span><code>Timer.h</code></button>
-<div class="group">src</div>
-<button class="f" data-p="src/Bench.cpp"><span class="dot" style="background:#2573a7"></span><code>Bench.cpp</code></button>
-<button class="f" data-p="src/Csv.cpp"><span class="dot" style="background:#2573a7"></span><code>Csv.cpp</code></button>
-<button class="f" data-p="src/Timer.cpp"><span class="dot" style="background:#a95c19"></span><code>Timer.cpp</code></button>
-<button class="f" data-p="src/main.cpp"><span class="dot" style="background:#2573a7"></span><code>main.cpp</code></button>
-<div class="group">tests</div>
-<button class="f" data-p="tests/scorecard.py"><span class="dot" style="background:#2573a7"></span><code>scorecard.py</code></button>
-<div class="group">tools</div>
-<button class="f" data-p="tools/make_catalog.py"><span class="dot" style="background:#2573a7"></span><code>make_catalog.py</code></button></nav>
-  <main class="panel" id="detail" tabindex="-1"></main>
-</div>
-
-<footer>
-  Nothing here is a trick question: if a file says <b>GIVEN</b>, you are not
-  expected to write it, and you are not marked on it.
-</footer>
+<script>const STEPDATA = {}, STEPPARTS = {};</script>
+<div class="tabs" role="tablist"><button class="tab" role="tab" data-p="tree" aria-selected="true">The repository now</button><button class="tab" role="tab" data-p="live1" aria-selected="false">1 &middot; Create</button><button class="tab" role="tab" data-p="live2" aria-selected="false">2 &middot; Clone</button><button class="tab" role="tab" data-p="live3" aria-selected="false">3 &middot; Container</button><button class="tab" role="tab" data-p="live4" aria-selected="false">4 &middot; Build &amp; run</button><button class="tab" role="tab" data-p="finish" aria-selected="false">What you hand in</button></div>
+<div id="panels"><section class="panel" id="tree"><h2>21 files arrived with your repository.</h2><p>Click any one to see what it is for. What matters on day one is not what each file does line by line &mdash; it is <b>which ones are yours</b>. If a file says <b>GIVEN</b>, you are not expected to write it, and you are not marked on it.</p><div class="filters"><button class="chip" data-f="all" aria-pressed="true">All 21</button><button class="chip" data-f="given" aria-pressed="false">Given &middot; 18</button><button class="chip" data-f="yours" aria-pressed="false">Yours &middot; 1</button><button class="chip" data-f="model" aria-pressed="false">Example &middot; 2</button><span style="margin-left:auto;font-size:.9rem;color:var(--muted)"><kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move</span></div><div class="cols"><nav class="sub-panel" id="nav" aria-label="Files"><div class="group">(root)</div><button class="f" data-p=".gitignore"><span class="dot" style="background:#2573a7"></span><code>.gitignore</code></button><button class="f" data-p="CMakeLists.txt"><span class="dot" style="background:#2573a7"></span><code>CMakeLists.txt</code></button><button class="f" data-p="README.md"><span class="dot" style="background:#2573a7"></span><code>README.md</code></button><button class="f" data-p="big-o-log.md"><span class="dot" style="background:#1c7e45"></span><code>big-o-log.md</code></button><button class="f" data-p="catchup.py"><span class="dot" style="background:#2573a7"></span><code>catchup.py</code></button><button class="f" data-p="handover.json"><span class="dot" style="background:#2573a7"></span><code>handover.json</code></button><button class="f" data-p="scorecard.json"><span class="dot" style="background:#2573a7"></span><code>scorecard.json</code></button><button class="f" data-p="sync.py"><span class="dot" style="background:#2573a7"></span><code>sync.py</code></button><button class="f" data-p="weeks.json"><span class="dot" style="background:#2573a7"></span><code>weeks.json</code></button><div class="group">.devcontainer</div><button class="f" data-p=".devcontainer/devcontainer.json"><span class="dot" style="background:#2573a7"></span><code>devcontainer.json</code></button><div class="group">data</div><button class="f" data-p="data/catalog_12.csv"><span class="dot" style="background:#2573a7"></span><code>catalog_12.csv</code></button><button class="f" data-p="data/catalog_5000.csv"><span class="dot" style="background:#2573a7"></span><code>catalog_5000.csv</code></button><div class="group">include</div><button class="f" data-p="include/Bench.h"><span class="dot" style="background:#2573a7"></span><code>Bench.h</code></button><button class="f" data-p="include/Csv.h"><span class="dot" style="background:#2573a7"></span><code>Csv.h</code></button><button class="f" data-p="include/Timer.h"><span class="dot" style="background:#a95c19"></span><code>Timer.h</code></button><div class="group">src</div><button class="f" data-p="src/Bench.cpp"><span class="dot" style="background:#2573a7"></span><code>Bench.cpp</code></button><button class="f" data-p="src/Csv.cpp"><span class="dot" style="background:#2573a7"></span><code>Csv.cpp</code></button><button class="f" data-p="src/Timer.cpp"><span class="dot" style="background:#a95c19"></span><code>Timer.cpp</code></button><button class="f" data-p="src/main.cpp"><span class="dot" style="background:#2573a7"></span><code>main.cpp</code></button><div class="group">tests</div><button class="f" data-p="tests/scorecard.py"><span class="dot" style="background:#2573a7"></span><code>scorecard.py</code></button><div class="group">tools</div><button class="f" data-p="tools/make_catalog.py"><span class="dot" style="background:#2573a7"></span><code>make_catalog.py</code></button></nav><div class="sub-panel detail" id="detail"></div></div><script>const FILES=[{"path": ".gitignore", "kind": "given", "new": false, "title": "What git should ignore", "notes": ["Keeps <code>build/</code> and <code>compile_commands.json</code> out of your commits.", "Build output is generated from your source, so committing it adds thousands of files that change every time you compile."], "size": "53 bytes", "peek": null}, {"path": "CMakeLists.txt", "kind": "given", "new": false, "title": "How the project builds", "notes": ["C++23, and it <b>globs</b> <code>src/</code> and <code>tests/</code> rather than listing files.", "Globbing is the wrong default in most CMake projects. It is right here because every week <i>adds</i> source files &mdash; a hand-kept list would mean editing this file twelve times to register code you were given.", "<code>CONFIGURE_DEPENDS</code> makes <code>cmake --build</code> re-glob when the directory changes, so a new week's files are picked up without you doing anything."], "size": "2,239 bytes", "peek": null}, {"path": "README.md", "kind": "given", "new": false, "title": "The repository's front page", "notes": ["What the project is and how to build it. The week's real instructions are always on the Canvas page, not here."], "size": "3,253 bytes", "peek": null}, {"path": "big-o-log.md", "kind": "yours", "new": false, "title": "The one file that is entirely yours", "notes": ["<b>Nothing overwrites it</b> &mdash; not <code>sync.py</code>, not <code>catchup.py --checkpoint</code>. It is the only file here that cannot be regenerated.", "Weeks that measure something ask you to add a row. Weeks 9, 10 and 11 ask you to compare against rows <i>you wrote earlier</i>, so a blank week costs you later rather than now.", "What is asked for is not what a textbook says a hash table costs. It is what <b>your</b> code did when you ran it &mdash; and your explanation when the measurement disagrees with the prediction."], "size": "1,690 bytes", "peek": null}, {"path": "catchup.py", "kind": "given", "new": false, "title": "The recovery tool, for when a week goes badly", "notes": ["<code>python catchup.py --checkpoint</code> commits your work, saves it to a branch, and hands you the last released week's <code>src/</code> and <code>include/</code> so you can keep going.", "Nothing is lost &mdash; your branch is still there. It never touches <code>big-o-log.md</code>.", "Use it. The project is cumulative, so being two weeks behind is much harder to recover from than asking for the checkpoint."], "size": "5,830 bytes", "peek": null}, {"path": "handover.json", "kind": "given", "new": false, "title": "Which files each week delivers", "notes": ["<code>sync.py</code> reads this to know what to check out for a given week.", "It also records which files <b>become yours permanently</b> once delivered &mdash; after that week, the repo never overwrites them, because they hold your work."], "size": "10 KB", "peek": null}, {"path": "scorecard.json", "kind": "given", "new": false, "title": "What each released week is worth", "notes": ["Read by <code>tests/scorecard.py</code> to total your points.", "There is deliberately no &ldquo;default&rdquo; entry: a locked week has no test file, and a default would report a score for a week that cannot even be built."], "size": "10 KB", "peek": null}, {"path": "sync.py", "kind": "given", "new": false, "title": "How each week reaches you", "notes": ["<code>python sync.py</code> brings down a week's files once it unlocks.", "It wires itself up the first time you run it &mdash; there is no remote to add by hand.", "A week that has not unlocked is <b>not in the branch at all</b>, so there is nothing to find early. Your own work is never overwritten."], "size": "8,728 bytes", "peek": null}, {"path": "weeks.json", "kind": "given", "new": false, "title": "Every unlock and due date", "notes": ["Read by <code>sync.py</code> to know what has opened.", "Derived from the course calendar, so it cannot disagree with Canvas."], "size": "3,577 bytes", "peek": null}, {"path": ".devcontainer/devcontainer.json", "kind": "given", "new": false, "title": "The machine your code runs on", "notes": ["Ubuntu 24.04 with <b>g++-13</b>, pinned. <i>Reopen in Container</i> reads this file.", "This is why everyone in the class compiles with the same compiler. &ldquo;Works on mine&rdquo; stops being a thing that can happen.", "It also installs the VS Code extensions and runs <code>cmake -B build</code> once, the first time the container is created."], "size": "812 bytes", "peek": null}, {"path": "data/catalog_12.csv", "kind": "given", "new": false, "title": "Twelve courses, for reading by eye", "notes": ["Small enough to open and check by hand when something is wrong.", "When your output looks odd, run against this one first. Debugging against 5,000 rows tells you much less."], "size": "757 bytes", "peek": "course_id,department,number,title,kind,credits,capacity\nART4522,ART,4522,Topics in Graphic Design,lab,2,118\nBIOL1577,BIOL,1577,Applied Cell Biology,lab,1,18\n"}, {"path": "data/catalog_5000.csv", "kind": "given", "new": false, "title": "Five thousand courses &mdash; the measurement fixture", "notes": ["Every timing number in the course comes from this file.", "<b>Generated with a fixed seed, and it must stay fixed.</b> Week 6 measures a slow lookup and week 9 measures the same thing with a hash index; that comparison is the spine of the project and it only works if the data never changes.", "Do not regenerate it. The output is committed on purpose."], "size": "277 KB", "peek": "course_id,department,number,title,kind,credits,capacity\nART1011,ART,1011,Introduction to Art History,lab,3,185\nART1014,ART,1014,Principles of Sculpture,online,3,76\n"}, {"path": "include/Bench.h", "kind": "given", "new": false, "title": "The measurement contract", "notes": ["The timing harness every <code>--bench</code> run goes through.", "<b>Overwritten every week on purpose.</b> Weeks 6, 9, 10 and 11 each produce numbers that get compared against each other, and that only means anything if the harness and the fixture are identical across all four."], "size": "2,906 bytes", "peek": "#pragma once\n#include &lt;cstdint&gt;\n#include &lt;functional&gt;\n#include &lt;string&gt;\nvoid bench(const std::string&amp; scenario, std::int64_t n,\n           const std::function&lt;void()&gt;&amp; work);"}, {"path": "include/Csv.h", "kind": "given", "new": false, "title": "Reading the catalog file", "notes": ["Deliberately dumb: no quoted fields, no embedded commas, no escaping. The fixtures are generated to suit it.", "Parsing CSV is not a data-structures concept. It is given because it is the twenty minutes a week you would otherwise spend not learning CS 2420."], "size": "1,018 bytes", "peek": "#pragma once\n#include &lt;string&gt;\n#include &lt;vector&gt;\nusing CsvRow = std::vector&lt;std::string&gt;;\nstd::vector&lt;CsvRow&gt; read_csv(const std::string&amp; path);"}, {"path": "include/Timer.h", "kind": "model", "new": false, "title": "What a header is supposed to look like", "notes": ["<b>This is the one to read carefully.</b> Your project is marked partly on proper use of classes, headers and source files &mdash; this pair is what that means here.", "<code>#pragma once</code> at the top; the class <b>declared</b> in the header and <b>defined</b> in the <code>.cpp</code>, not both in one file; a comment on the class saying what it is for; a comment on each public method; members named with a trailing underscore so a member is obvious inside a method.", "You may use this Timer, rewrite it, or delete it. What is not optional is that the headers you write look like this one."], "size": "1,580 bytes", "peek": "#pragma once\n#include &lt;chrono&gt;\nclass Timer {\npublic:\n    /// Starts, or restarts, timing from this moment.\n    void start();"}, {"path": "src/Bench.cpp", "kind": "given", "new": false, "title": "The timing harness itself", "notes": ["The body of <code>Bench.h</code>. Instructor-owned and overwritten weekly, for the same reason the header is."], "size": "777 bytes", "peek": null}, {"path": "src/Csv.cpp", "kind": "given", "new": false, "title": "The CSV reader itself", "notes": ["The body of <code>Csv.h</code>. If a path is mistyped it exits with a readable message rather than handing you an empty catalog &mdash; an empty catalog looks like a bug in your code."], "size": "860 bytes", "peek": null}, {"path": "src/Timer.cpp", "kind": "model", "new": false, "title": "The other half of the example pair", "notes": ["Where <code>Timer</code>'s methods are actually defined. Header declares, source defines &mdash; that split is the thing being demonstrated."], "size": "1,027 bytes", "peek": null}, {"path": "src/main.cpp", "kind": "given", "new": false, "title": "The command dispatcher", "notes": ["Day one it loads a catalog and counts it. That is the whole program.", "<b>I add a command here most weeks</b>, and the week's briefing says which. <b>Do not edit this file</b> &mdash; <code>sync.py</code> replaces it, so an edit of yours would be gone the next Thursday.", "Given rather than written together because argument parsing is not a data-structures concept and would cost twenty minutes a week."], "size": "2,540 bytes", "peek": null}, {"path": "tests/scorecard.py", "kind": "given", "new": false, "title": "What you have earned, and what is still failing", "notes": ["<code>python3 tests/scorecard.py</code>. Run it before you submit, every week.", "Sections are <b>all-or-nothing</b>: four points for a section where every test passes, zero otherwise. Partial credit within a section does not exist, so finish one before starting the next.", "In week 1 it reports that no week has been released yet. That is the pass condition &mdash; it proves Python and the harness both work."], "size": "6,552 bytes", "peek": null}, {"path": "tools/make_catalog.py", "kind": "given", "new": false, "title": "How the fixtures were generated", "notes": ["It produced the two CSV files in <code>data/</code>.", "<b>You never run this.</b> The output is committed, and the seed is fixed so that measurements taken in week 6 and week 9 are comparable.", "It is here so you can see the data was generated rather than scraped, and how."], "size": "3,971 bytes", "peek": null}];const KIND={"given": {"label": "GIVEN", "color": "#2573a7", "tint": "#eaf2f8", "blurb": "Instructor-owned. sync.py overwrites it, so an edit here is lost."}, "yours": {"label": "YOURS", "color": "#1c7e45", "tint": "#f2fbf4", "blurb": "Yours. Nothing in the repo overwrites it."}, "model": {"label": "EXAMPLE", "color": "#a95c19", "tint": "#fef5ec", "blurb": "Here to show you the shape. Use it, rewrite it, or delete it."}};const FILTER0="all";</script></section><section class="panel hide" id="live1"><h2>1. Create your repository with the repo generator</h2><p class="lead">One step at a time &mdash; pick a part, or walk them with <b>Next</b>. Lines with a blue edge are typed or clicked on camera; the rest is what comes back.</p><div class="partkey"><span class="t"><i></i>you do this on camera</span><span class="r"><i></i>what comes back &mdash; read it</span></div><div id="plive1"><div class="filerow"><span class="fname">hadzikcs.netlify.app/gh</span><button class="part typed" data-k="0" aria-selected="true">the form</button><button class="part review" data-k="4">what it makes</button></div></div><div class="stepbar"><button class="ctl" data-nav="prev">&lsaquo; Prev</button><button class="ctl primary" data-nav="next">Next &rsaquo;</button><span class="count" id="nlive1"></span></div><div class="codewrap" id="clive1"><div class="fileline">hadzikcs.netlify.app/gh</div><div class="cl out" data-i="0">GitHub Repo Creator</div><div class="cl out" data-i="1">Course                 CS 2420: Data Structures</div><div class="cl out" data-i="2">Assignment             keystone</div><div class="cl liv" data-i="3">Your GitHub username   octocat</div><div class="cl liv" data-i="4">Course passcode        ••••••••</div><div class="cl liv" data-i="5">[ Create my repository ]</div><div class="cl out" data-i="6">&nbsp;</div><div class="cl out" data-i="7"># makes   github.com/Hadzik-CS2420/keystone-octocat   (private)</div><div class="cl out" data-i="8"># then    accept the invitation: your email, or github.com/notifications</div></div><div class="watch" id="wlive1"></div><script>STEPDATA["live1"]=[{"at": 0, "part": 0, "label": "the form", "note": {"src": "GitHub Repo Creator", "what": "The course&rsquo;s repo generator &mdash; the <b>Create My Keystone Repository</b> button opens it.", "why": ["Course and Assignment arrive already filled in, from the link.", "You never fork anything, and never click <i>Use this template</i> &mdash; it does that properly.", "The same tool makes every Code-Together and Lab repo this semester."]}, "to": 2}, {"at": 3, "part": 0, "label": "the form", "note": {"src": "Your GitHub username", "what": "Your <b>GitHub username</b> &mdash; not your W number, not your email.", "why": ["It is how the generator knows whom to add to the new repository.", "Spell it exactly as github.com does: it becomes part of the repository&rsquo;s name.", "It never asks for your GitHub password, and cannot sign in as you."]}, "to": 3}, {"at": 4, "part": 0, "label": "the form", "note": {"src": "Course passcode", "what": "The class passcode, from the Keystone 1 page in Canvas.", "why": ["Shared by the whole class &mdash; it keeps the generator to students in this course.", "It sits beside the button on the Canvas page. It is not on this one, which is public."]}, "to": 4}, {"at": 5, "part": 0, "label": "the form", "note": {"src": "[ Create my repository ]", "what": "One click makes your private copy of the day-one repository.", "why": ["Named <code>keystone-</code> plus your username: <code>keystone-octocat</code> here.", "Private: only you and the instructor can see it.", "You are added to it as a collaborator automatically."]}, "to": 5}, {"at": 7, "part": 1, "label": "what it makes", "note": {"src": "# makes", "what": "It lives in the course&rsquo;s GitHub organization, not under your own account.", "why": ["That is why it is private, and why it is invisible until you accept.", "This URL is the one you clone in the next tab."]}, "to": 7}, {"at": 8, "part": 1, "label": "what it makes", "note": {"src": "# then", "what": "<b>Accept the invitation</b>, or the repository never appears.", "why": ["Check your email, or github.com/notifications, right after you create it.", "Until you accept, the URL shows a 404 &mdash; that is not an error, just not accepted yet."]}, "to": 8}];STEPPARTS["live1"]=[{"label": "the form", "says_typed": true, "at": 0, "to": 5, "first": 0, "file": "hadzikcs.netlify.app/gh", "close": null, "typed": true, "todo": null, "idx": 0}, {"label": "what it makes", "says_typed": false, "at": 7, "to": 8, "first": 4, "file": "hadzikcs.netlify.app/gh", "close": null, "typed": false, "todo": null, "idx": 1}];</script></section><section class="panel hide" id="live2"><h2>2. Clone it, and open the folder in VS Code</h2><p class="lead">One step at a time &mdash; pick a part, or walk them with <b>Next</b>. Lines with a blue edge are typed or clicked on camera; the rest is what comes back.</p><div class="partkey"><span class="t"><i></i>you do this on camera</span><span class="r"><i></i>what comes back &mdash; read it</span></div><div id="plive2"><div class="filerow"><span class="fname">terminal — on your laptop</span><button class="part typed" data-k="0" aria-selected="true">clone</button><button class="part typed" data-k="2">open</button></div></div><div class="stepbar"><button class="ctl" data-nav="prev">&lsaquo; Prev</button><button class="ctl primary" data-nav="next">Next &rsaquo;</button><span class="count" id="nlive2"></span></div><div class="codewrap" id="clive2"><div class="fileline">terminal — on your laptop</div><div class="cl liv" data-i="0">git clone https://github.com/Hadzik-CS2420/keystone-octocat.git</div><div class="cl out" data-i="1">Cloning into &#x27;keystone-octocat&#x27;...</div><div class="cl liv" data-i="2">code keystone-octocat</div></div><div class="watch" id="wlive2"></div><script>STEPDATA["live2"]=[{"at": 0, "part": 0, "label": "clone", "note": {"src": "git clone", "what": "Copy the URL from the green <b>Code</b> button on your repository&rsquo;s page.", "why": ["It is private, so git may open a browser to sign you in to GitHub &mdash; expected.", "Clone it once. From here on you pull and push; you never clone it again.", "Run it somewhere you will find again &mdash; not Downloads."]}, "to": 0}, {"at": 1, "part": 0, "label": "clone", "note": {"src": "Cloning into", "what": "git makes a folder named after the repository, holding every file and its history.", "why": ["Nothing to type &mdash; this is git saying where the copy went.", "That folder is your working copy: edit, commit and push from there."]}, "to": 1}, {"at": 2, "part": 1, "label": "open", "note": {"src": "code keystone-octocat", "what": "Open the <b>folder</b> &mdash; the whole folder, not one file &mdash; in VS Code.", "why": ["<code>code</code> opens it from the terminal; <b>File &rarr; Open Folder&hellip;</b> does the same.", "Open the top folder, the one holding <code>CMakeLists.txt</code>, or the build cannot find it."]}, "to": 2}];STEPPARTS["live2"]=[{"label": "clone", "says_typed": true, "at": 0, "to": 1, "first": 0, "file": "terminal — on your laptop", "close": null, "typed": true, "todo": null, "idx": 0}, {"label": "open", "says_typed": true, "at": 2, "to": 2, "first": 2, "file": "terminal — on your laptop", "close": null, "typed": true, "todo": null, "idx": 1}];</script></section><section class="panel hide" id="live3"><h2>3. Reopen in Container when VS Code offers</h2><p class="lead">One step at a time &mdash; pick a part, or walk them with <b>Next</b>. Lines with a blue edge are typed or clicked on camera; the rest is what comes back.</p><div class="partkey"><span class="t"><i></i>you do this on camera</span><span class="r"><i></i>what comes back &mdash; read it</span></div><div id="plive3"><div class="filerow"><span class="fname">VS Code</span><button class="part typed" data-k="0" aria-selected="true">reopen</button></div><div class="filerow"><span class="fname">terminal — in the container</span><button class="part typed" data-k="3">prove it</button></div></div><div class="stepbar"><button class="ctl" data-nav="prev">&lsaquo; Prev</button><button class="ctl primary" data-nav="next">Next &rsaquo;</button><span class="count" id="nlive3"></span></div><div class="codewrap" id="clive3"><div class="fileline">VS Code</div><div class="cl out" data-i="0">Folder contains a Dev Container configuration file. Reopen folder to develop in a container.</div><div class="cl liv" data-i="1">[ Reopen in Container ]</div><div class="cl out" data-i="2">Dev Container: CS 2420 · Keystone — Wildcat Registrar</div><div class="fileline">terminal — in the container</div><div class="cl liv" data-i="3">g++ --version</div><div class="cl out" data-i="4">g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0</div></div><div class="watch" id="wlive3"></div><script>STEPDATA["live3"]=[{"at": 0, "part": 0, "label": "reopen", "note": {"src": "Folder contains a Dev Container configuration file", "what": "VS Code found <code>.devcontainer/devcontainer.json</code> and offers to use it.", "why": ["That file names the container: Ubuntu 24.04 with g++ 13, CMake and Python.", "<b>Docker Desktop has to be running</b> before you open the folder.", "Missed the prompt? <b>Ctrl+Shift+P</b> &rarr; <i>Dev Containers: Reopen in Container</i>."]}, "to": 0}, {"at": 1, "part": 0, "label": "reopen", "note": {"src": "[ Reopen in Container ]", "what": "Reopen in Container.", "why": ["The first time pulls an image &mdash; a few minutes, once, this week only.", "It then runs <code>cmake -B build</code> for you, so <code>build/</code> already exists.", "Your files stay on your laptop. The container runs the tools that work on them."]}, "to": 1}, {"at": 2, "part": 0, "label": "reopen", "note": {"src": "Dev Container: CS 2420", "what": "The bottom-left corner says <b>Dev Container</b> &mdash; you are inside it.", "why": ["Every terminal you open from now on runs in Linux, not on your laptop.", "If it does not say Dev Container, nothing in the next tab proves anything."]}, "to": 2}, {"at": 3, "part": 1, "label": "prove it", "note": {"src": "g++ --version", "what": "Which compiler answers &mdash; and that is FINISH Section 2.", "why": ["Inside the container it is 13.3.0, the same for every student and for grading.", "Your own machine would report something else, or nothing at all.", "Run it in the VS Code terminal, after the reopen."]}, "to": 4}];STEPPARTS["live3"]=[{"label": "reopen", "says_typed": true, "at": 0, "to": 2, "first": 0, "file": "VS Code", "close": null, "typed": true, "todo": null, "idx": 0}, {"label": "prove it", "says_typed": true, "at": 3, "to": 4, "first": 3, "file": "terminal — in the container", "close": null, "typed": true, "todo": null, "idx": 1}];</script></section><section class="panel hide" id="live4"><h2>4. Build it and run it</h2><p class="lead">One step at a time &mdash; pick a part, or walk them with <b>Next</b>. Lines with a blue edge are typed or clicked on camera; the rest is what comes back.</p><div class="partkey"><span class="t"><i></i>you do this on camera</span><span class="r"><i></i>what comes back &mdash; read it</span></div><div id="plive4"><div class="filerow"><span class="fname">terminal — in the container</span><button class="part typed" data-k="0" aria-selected="true">configure</button><button class="part typed" data-k="2">build</button><button class="part typed" data-k="4">run</button></div></div><div class="stepbar"><button class="ctl" data-nav="prev">&lsaquo; Prev</button><button class="ctl primary" data-nav="next">Next &rsaquo;</button><span class="count" id="nlive4"></span></div><div class="codewrap" id="clive4"><div class="fileline">terminal — in the container</div><div class="cl liv" data-i="0">cmake -B build</div><div class="cl out" data-i="1">-- The CXX compiler identification is GNU 13.3.0</div><div class="cl out" data-i="2">...</div><div class="cl out" data-i="3">-- Build files have been written to: /workspaces/keystone-octocat/build</div><div class="cl liv" data-i="4">cmake --build build</div><div class="cl out" data-i="5">[  7%] Building CXX object CMakeFiles/registrar.dir/src/main.cpp.o</div><div class="cl out" data-i="6">...</div><div class="cl out" data-i="7">[ 38%] Built target registrar</div><div class="cl out" data-i="8">...</div><div class="cl out" data-i="9">[100%] Built target gtest_main</div><div class="cl liv" data-i="10">./build/registrar help</div><div class="cl out" data-i="11">Wildcat Registrar</div><div class="cl out" data-i="12">&nbsp;</div><div class="cl out" data-i="13">  registrar help            this message</div><div class="cl out" data-i="14">  registrar load            load the small catalog and report it</div><div class="cl out" data-i="15">  registrar --bench         run the measurements for this week</div><div class="cl out" data-i="16">&nbsp;</div><div class="cl out" data-i="17">Week 2 is the first week that adds anything here.</div></div><div class="watch" id="wlive4"></div><script>STEPDATA["live4"]=[{"at": 0, "part": 0, "label": "configure", "note": {"src": "cmake -B build", "what": "Configure: CMake reads <code>CMakeLists.txt</code> and writes a <code>build/</code> folder.", "why": ["Once per project. The container already ran it for you, so this is harmless.", "It also downloads GoogleTest, which is why the very first run takes a while."]}, "to": 2}, {"at": 3, "part": 0, "label": "configure", "note": {"src": "-- Build files have been written to", "what": "This line is the one that means configuring worked.", "why": ["GNU 13.3.0 above it is the container&rsquo;s compiler again.", "<code>/workspaces/&hellip;</code> is your folder as the container sees it."]}, "to": 3}, {"at": 4, "part": 1, "label": "build", "note": {"src": "cmake --build build", "what": "Build: compile the <code>.cpp</code> files into the <code>registrar</code> program.", "why": ["Run it after every change. It only rebuilds what changed.", "Errors stop here &mdash; and a program that does not build cannot be scored."]}, "to": 6}, {"at": 7, "part": 1, "label": "build", "note": {"src": "Built target registrar", "what": "<code>registrar</code> is built. The rest, up to 100%, is GoogleTest.", "why": ["Week 2 onward, that is what runs the tests your sections are scored by.", "No errors before 100% means everything built."]}, "to": 9}, {"at": 10, "part": 2, "label": "run", "note": {"src": "./build/registrar help", "what": "Run it. <code>help</code> lists every command the registrar knows.", "why": ["The program is in <code>build/</code>, so its path starts <code>./build/</code>.", "On day one it knows three: <code>help</code>, <code>load</code> and <code>--bench</code>."]}, "to": 15}, {"at": 17, "part": 2, "label": "run", "note": {"src": "Week 2 is the first week", "what": "Nothing of yours is in it yet &mdash; that starts in Keystone 2. <b>The recording stops here.</b>", "why": ["Each week from here adds a command, and a data structure behind it.", "By week 13 this same program holds six of them, working together."]}, "to": 17}];STEPPARTS["live4"]=[{"label": "configure", "says_typed": true, "at": 0, "to": 3, "first": 0, "file": "terminal — in the container", "close": null, "typed": true, "todo": null, "idx": 0}, {"label": "build", "says_typed": true, "at": 4, "to": 9, "first": 2, "file": "terminal — in the container", "close": null, "typed": true, "todo": null, "idx": 1}, {"label": "run", "says_typed": true, "at": 10, "to": 17, "first": 4, "file": "terminal — in the container", "close": null, "typed": true, "todo": null, "idx": 2}];</script></section><section class="panel hide" id="finish"><h2>FINISH &mdash; 16 points, four all-or-nothing sections</h2><p>The four things done on camera are most of the week. These are what is marked, and the one way to show each.</p><table><thead><tr><th>Section</th><th>What is marked</th><th>Pts</th><th>How you show it</th></tr></thead><tbody><tr><td>1</td><td>The repository exists, and builds inside the container</td><td class='ok'>4</td><td>The generator made it private and named it <code>keystone-</code>&lt;username&gt;; <code>cmake --build build</code> succeeds</td></tr><tr><td>2</td><td>You built it in the container, not on your laptop</td><td class='ok'>4</td><td><code>g++ --version</code> in the VS Code terminal reports 13.x</td></tr><tr><td>3</td><td>The six steps, once, on something harmless</td><td class='ok'>4</td><td>Branch, commit, push, open a pull request, read your own diff, merge &mdash; the change is your name, and why you are taking this course, in <code>big-o-log.md</code></td></tr><tr><td>4</td><td>The scorecard runs</td><td class='ok'>4</td><td><code>python3 tests/scorecard.py</code> &mdash; it proves Python and the harness both work</td></tr></tbody></table><p><b>Plus 4 git points</b>, scored from the repository itself rather than from any one command.</p><p><b>You do not run <code>sync.py</code> this week.</b> Nothing is delivered until Keystone 2.</p><p><b>Submit the URL of your repository.</b> The generator already gave the instructor access.</p><p><b>Before you submit</b>, run these three in the VS Code terminal:</p><div class="codewrap"><div class="cl liv" style="color:#f2f4ff">g++ --version                    # 13.x -- proves you are in the container</div><div class="cl liv" style="color:#f2f4ff">cmake --build build &amp;&amp; ./build/registrar help</div><div class="cl liv" style="color:#f2f4ff">python3 tests/scorecard.py</div></div></section></div>
 
 <script>
-const FILES = [{"path": ".gitignore", "kind": "given", "title": "What git should ignore", "notes": ["Keeps <code>build/</code> and <code>compile_commands.json</code> out of your commits.", "Build output is generated from your source, so committing it adds thousands of files that change every time you compile."], "size": "53 bytes", "peek": null}, {"path": "CMakeLists.txt", "kind": "given", "title": "How the project builds", "notes": ["C++23, and it <b>globs</b> <code>src/</code> and <code>tests/</code> rather than listing files.", "Globbing is the wrong default in most CMake projects. It is right here because every week <i>adds</i> source files &mdash; a hand-kept list would mean editing this file twelve times to register code you were given.", "<code>CONFIGURE_DEPENDS</code> makes <code>cmake --build</code> re-glob when the directory changes, so a new week's files are picked up without you doing anything."], "size": "2,239 bytes", "peek": null}, {"path": "README.md", "kind": "given", "title": "The repository's front page", "notes": ["What the project is and how to build it. The week's real instructions are always on the Canvas page, not here."], "size": "3,253 bytes", "peek": null}, {"path": "big-o-log.md", "kind": "yours", "title": "The one file that is entirely yours", "notes": ["<b>Nothing overwrites it</b> &mdash; not <code>sync.py</code>, not <code>catchup.py --checkpoint</code>. It is the only file here that cannot be regenerated.", "Weeks that measure something ask you to add a row. Weeks 9, 10 and 11 ask you to compare against rows <i>you wrote earlier</i>, so a blank week costs you later rather than now.", "What is asked for is not what a textbook says a hash table costs. It is what <b>your</b> code did when you ran it &mdash; and your explanation when the measurement disagrees with the prediction."], "size": "1,690 bytes", "peek": null}, {"path": "catchup.py", "kind": "given", "title": "The recovery tool, for when a week goes badly", "notes": ["<code>python catchup.py --checkpoint</code> commits your work, saves it to a branch, and hands you the last released week's <code>src/</code> and <code>include/</code> so you can keep going.", "Nothing is lost &mdash; your branch is still there. It never touches <code>big-o-log.md</code>.", "Use it. The project is cumulative, so being two weeks behind is much harder to recover from than asking for the checkpoint."], "size": "5,830 bytes", "peek": null}, {"path": "handover.json", "kind": "given", "title": "Which files each week delivers", "notes": ["<code>sync.py</code> reads this to know what to check out for a given week.", "It also records which files <b>become yours permanently</b> once delivered &mdash; after that week, the repo never overwrites them, because they hold your work."], "size": "2,265 bytes", "peek": null}, {"path": "scorecard.json", "kind": "given", "title": "What each released week is worth", "notes": ["Read by <code>tests/scorecard.py</code> to total your points.", "There is deliberately no &ldquo;default&rdquo; entry: a locked week has no test file, and a default would report a score for a week that cannot even be built."], "size": "1,277 bytes", "peek": null}, {"path": "sync.py", "kind": "given", "title": "How each week reaches you", "notes": ["<code>python sync.py</code> brings down a week's files once it unlocks.", "It wires itself up the first time you run it &mdash; there is no remote to add by hand.", "A week that has not unlocked is <b>not in the branch at all</b>, so there is nothing to find early. Your own work is never overwritten."], "size": "8,728 bytes", "peek": null}, {"path": "weeks.json", "kind": "given", "title": "Every unlock and due date", "notes": ["Read by <code>sync.py</code> to know what has opened.", "Derived from the course calendar, so it cannot disagree with Canvas."], "size": "3,577 bytes", "peek": null}, {"path": ".devcontainer/devcontainer.json", "kind": "given", "title": "The machine your code runs on", "notes": ["Ubuntu 24.04 with <b>g++-13</b>, pinned. <i>Reopen in Container</i> reads this file.", "This is why everyone in the class compiles with the same compiler. &ldquo;Works on mine&rdquo; stops being a thing that can happen.", "It also installs the VS Code extensions and runs <code>cmake -B build</code> once, the first time the container is created."], "size": "812 bytes", "peek": null}, {"path": "data/catalog_12.csv", "kind": "given", "title": "Twelve courses, for reading by eye", "notes": ["Small enough to open and check by hand when something is wrong.", "When your output looks odd, run against this one first. Debugging against 5,000 rows tells you much less."], "size": "757 bytes", "peek": "course_id,department,number,title,kind,credits,capacity\nART4522,ART,4522,Topics in Graphic Design,lab,2,118\nBIOL1577,BIOL,1577,Applied Cell Biology,lab,1,18\n"}, {"path": "data/catalog_5000.csv", "kind": "given", "title": "Five thousand courses &mdash; the measurement fixture", "notes": ["Every timing number in the course comes from this file.", "<b>Generated with a fixed seed, and it must stay fixed.</b> Week 6 measures a slow lookup and week 9 measures the same thing with a hash index; that comparison is the spine of the project and it only works if the data never changes.", "Do not regenerate it. The output is committed on purpose."], "size": "277 KB", "peek": "course_id,department,number,title,kind,credits,capacity\nART1011,ART,1011,Introduction to Art History,lab,3,185\nART1014,ART,1014,Principles of Sculpture,online,3,76\n"}, {"path": "include/Bench.h", "kind": "given", "title": "The measurement contract", "notes": ["The timing harness every <code>--bench</code> run goes through.", "<b>Overwritten every week on purpose.</b> Weeks 6, 9, 10 and 11 each produce numbers that get compared against each other, and that only means anything if the harness and the fixture are identical across all four."], "size": "2,906 bytes", "peek": "#pragma once\n#include &lt;cstdint&gt;\n#include &lt;functional&gt;\n#include &lt;string&gt;\nvoid bench(const std::string&amp; scenario, std::int64_t n,\n           const std::function&lt;void()&gt;&amp; work);"}, {"path": "include/Csv.h", "kind": "given", "title": "Reading the catalog file", "notes": ["Deliberately dumb: no quoted fields, no embedded commas, no escaping. The fixtures are generated to suit it.", "Parsing CSV is not a data-structures concept. It is given because it is the twenty minutes a week you would otherwise spend not learning CS 2420."], "size": "1,018 bytes", "peek": "#pragma once\n#include &lt;string&gt;\n#include &lt;vector&gt;\nusing CsvRow = std::vector&lt;std::string&gt;;\nstd::vector&lt;CsvRow&gt; read_csv(const std::string&amp; path);"}, {"path": "include/Timer.h", "kind": "model", "title": "What a header is supposed to look like", "notes": ["<b>This is the one to read carefully.</b> Your project is marked partly on proper use of classes, headers and source files &mdash; this pair is what that means here.", "<code>#pragma once</code> at the top; the class <b>declared</b> in the header and <b>defined</b> in the <code>.cpp</code>, not both in one file; a comment on the class saying what it is for; a comment on each public method; members named with a trailing underscore so a member is obvious inside a method.", "You may use this Timer, rewrite it, or delete it. What is not optional is that the headers you write look like this one."], "size": "1,580 bytes", "peek": "#pragma once\n#include &lt;chrono&gt;\nclass Timer {\npublic:\n    /// Starts, or restarts, timing from this moment.\n    void start();"}, {"path": "src/Bench.cpp", "kind": "given", "title": "The timing harness itself", "notes": ["The body of <code>Bench.h</code>. Instructor-owned and overwritten weekly, for the same reason the header is."], "size": "777 bytes", "peek": null}, {"path": "src/Csv.cpp", "kind": "given", "title": "The CSV reader itself", "notes": ["The body of <code>Csv.h</code>. If a path is mistyped it exits with a readable message rather than handing you an empty catalog &mdash; an empty catalog looks like a bug in your code."], "size": "860 bytes", "peek": null}, {"path": "src/Timer.cpp", "kind": "model", "title": "The other half of the example pair", "notes": ["Where <code>Timer</code>'s methods are actually defined. Header declares, source defines &mdash; that split is the thing being demonstrated."], "size": "1,027 bytes", "peek": null}, {"path": "src/main.cpp", "kind": "given", "title": "The command dispatcher", "notes": ["Day one it loads a catalog and counts it. That is the whole program.", "<b>Every week adds commands here</b>, and the week's briefing says which.", "Given rather than written together because argument parsing is not a data-structures concept and would cost twenty minutes a week."], "size": "2,227 bytes", "peek": null}, {"path": "tests/scorecard.py", "kind": "given", "title": "What you have earned, and what is still failing", "notes": ["<code>python3 tests/scorecard.py</code>. Run it before you submit, every week.", "Sections are <b>all-or-nothing</b>: four points for a section where every test passes, zero otherwise. Partial credit within a section does not exist, so finish one before starting the next.", "In week 1 it reports that no week has been released yet. That is the pass condition &mdash; it proves Python and the harness both work."], "size": "6,552 bytes", "peek": null}, {"path": "tools/make_catalog.py", "kind": "given", "title": "How the fixtures were generated", "notes": ["It produced the two CSV files in <code>data/</code>.", "<b>You never run this.</b> The output is committed, and the seed is fixed so that measurements taken in week 6 and week 9 are comparable.", "It is here so you can see the data was generated rather than scraped, and how."], "size": "3,971 bytes", "peek": null}];
-const KIND = {"given": {"label": "GIVEN", "color": "#2573a7", "tint": "#eaf2f8", "blurb": "Instructor-owned. sync.py overwrites it, so an edit here is lost."}, "yours": {"label": "YOURS", "color": "#1c7e45", "tint": "#f2fbf4", "blurb": "Yours. Nothing in the repo overwrites it."}, "model": {"label": "EXAMPLE", "color": "#a95c19", "tint": "#fef5ec", "blurb": "Here to show you the shape. Use it, rewrite it, or delete it."}};
-let filter = "all", cur = FILES[0].path;
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(o =>
+    o.setAttribute("aria-selected", o === t ? "true" : "false"));
+  document.querySelectorAll("#panels > section").forEach(s =>
+    s.classList.toggle("hide", s.id !== t.dataset.p));
+  lockHeights(t.dataset.p);   /* nothing can be measured until it is visible */
+}));
 
+/* tab 1: the repository tree. FILES and KIND are emitted with the markup. */
+/* Keystone 1 has no NEW files -- everything arrived on day one -- so it sets
+   FILTER0 to "all", and the first file selected falls back to the first one. */
+let filter = (typeof FILTER0 === "string") ? FILTER0 : "new",
+    cur = (FILES.find(f => f.new) || FILES[0]).path;
+function visible() {
+  return FILES.filter(f => filter === "all" ? true
+                         : filter === "new" ? f.new : f.kind === filter);
+}
 function render() {
-  const f = FILES.find(x => x.path === cur);
-  const k = KIND[f.kind];
+  const f = FILES.find(x => x.path === cur), k = KIND[f.kind];
   document.getElementById("detail").innerHTML =
-    '<span class="badge" style="background:' + k.tint + ';color:' + k.color + '">'
+    (f.new ? '<span class="badge" style="background:#4527a0;color:#fff">NEW THIS WEEK</span> ' : "")
+    + '<span class="badge" style="background:' + k.tint + ';color:' + k.color + '">'
       + k.label + '</span>'
-    + '<h2>' + f.path + '</h2>'
+    + '<h3><code>' + f.path + '</code></h3>'
     + '<p class="sub">' + f.title + '</p>'
     + '<div class="own" style="background:' + k.tint + ';color:' + k.color + '"><b>'
       + k.blurb + '</b></div>'
     + '<ul>' + f.notes.map(n => '<li>' + n + '</li>').join("") + '</ul>'
-    + (f.peek ? '<p class="peek">From the file</p><pre>' + f.peek + '</pre>' : '')
-    + '<p style="color:var(--muted);font-size:.92rem">' + f.size + '</p>';
+    + (f.peek ? '<p class="peek">From the file</p><pre class="peekpre">'
+                + f.peek + '</pre>' : '')
+    + '<p style="color:var(--muted);font-size:.9rem">' + f.size + '</p>';
   document.querySelectorAll(".f").forEach(b =>
     b.setAttribute("aria-current", b.dataset.p === cur ? "true" : "false"));
-}
-function visible() {
-  return FILES.filter(f => filter === "all" || f.kind === filter);
 }
 function applyFilter() {
   document.querySelectorAll(".f").forEach(b => {
     const f = FILES.find(x => x.path === b.dataset.p);
-    b.classList.toggle("hide", !(filter === "all" || f.kind === filter));
+    b.classList.toggle("hide", !visible().includes(f));
   });
   document.querySelectorAll(".group").forEach(g => {
-    let n = g.nextElementSibling, any = false;
-    while (n && n.classList.contains("f")) { if (!n.classList.contains("hide")) any = true;
-                                             n = n.nextElementSibling; }
+    let nx = g.nextElementSibling, any = false;
+    while (nx && nx.classList.contains("f")) {
+      if (!nx.classList.contains("hide")) any = true;
+      nx = nx.nextElementSibling;
+    }
     g.classList.toggle("hide", !any);
   });
   const vis = visible();
-  if (vis.length && !vis.some(f => f.path === cur)) { cur = vis[0].path; }
+  if (vis.length && !vis.some(f => f.path === cur)) cur = vis[0].path;
   render();
 }
 document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
@@ -170,14 +350,201 @@ document.getElementById("nav").addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-  if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  if (document.querySelector('.tab[data-p="tree"]').getAttribute("aria-selected") !== "true") return;
   const vis = visible(), i = vis.findIndex(f => f.path === cur);
-  const j = e.key === "ArrowDown" ? Math.min(i + 1, vis.length - 1)
-                                  : Math.max(i - 1, 0);
-  cur = vis[j].path; render();
+  cur = vis[e.key === "ArrowDown" ? Math.min(i + 1, vis.length - 1)
+                                  : Math.max(i - 1, 0)].path;
+  render();
   document.querySelector('.f[data-p="' + CSS.escape(cur) + '"]')
           .scrollIntoView({block: "nearest"});
   e.preventDefault();
 });
-render();
+applyFilter();   /* not render(): this is what honours the default filter */
+
+/* The LIVE tabs: one part highlighted at a time, driven by STEPDATA.
+   Modelled on the CT steppers' LINE_INFO -- a note names the source line it
+   describes, so it cannot slide onto the wrong code. */
+const STEPAT = {};
+function paintStep(pid, quiet) {
+  const steps = STEPDATA[pid]; if (!steps) return;
+  const k = STEPAT[pid] || 0, st = steps[k];
+
+  /* Show the whole PART, and highlight the step inside it. Showing only the
+     step meant `public:` and the other lines of a part never appeared at all;
+     showing the whole file meant scrolling. The part is the unit that fits. */
+  const part = (STEPPARTS[pid] || []).find(p => st.part === p.idx) || st;
+  const shows = i => (i >= part.at && i <= part.to) || i === part.close;
+  const lit   = i => (i >= st.at && i <= st.to) || i === st.close;
+  document.querySelectorAll('#c' + pid + ' .cl').forEach(d => {
+    const i = +d.dataset.i;
+    d.classList.toggle('hide', !shows(i));
+    d.classList.toggle('on', lit(i));
+  });
+
+  /* The closing brace is shown with the line that opens the block, so the
+     selection is not contiguous. Mark the jump rather than silently running
+     two distant lines together. */
+  document.querySelectorAll('#c' + pid + ' .elide').forEach(e => e.remove());
+  const vis = [...document.querySelectorAll('#c' + pid + ' .cl')]
+                .filter(d => !d.classList.contains('hide'));
+  for (let k = 1; k < vis.length; k++) {
+    if (+vis[k].dataset.i === +vis[k - 1].dataset.i + 1) continue;
+    const e = document.createElement('div');
+    e.className = 'elide';
+    e.textContent = '⋮';
+    vis[k].insertAdjacentElement('beforebegin', e);
+  }
+  /* A file caption only earns its place if a line under it is showing. */
+  document.querySelectorAll('#c' + pid + ' .fileline').forEach(f => {
+    let nx = f.nextElementSibling, any = false;
+    while (nx && !nx.classList.contains('fileline')) {
+      if (nx.classList.contains('cl') && !nx.classList.contains('hide')) any = true;
+      nx = nx.nextElementSibling;
+    }
+    f.classList.toggle('hide', !any);
+  });
+  document.querySelectorAll('#p' + pid + ' .part').forEach(b =>
+    b.setAttribute('aria-selected',
+      +b.dataset.k === (STEPPARTS[pid][st.part] || {}).first ? 'true' : 'false'));
+  const n = st.note;
+
+  /* The band goes IN the listing, under the line it describes -- one place to
+     look while talking, instead of eyes bouncing to a panel and back. */
+  const old = document.querySelector('#c' + pid + ' .band');
+  if (old) old.remove();
+  /* After the step's LAST line, not its first. Anchoring to the first line
+     dropped the band into the middle of the constructor's two-line
+     declaration, splitting one statement across an explanation. */
+  let last = (st.close !== undefined && st.close !== null)
+               ? st.close : st.to;
+  while (last > st.at && !document.querySelector(
+      '#c' + pid + ' .cl[data-i="' + last + '"]')) last--;
+  const anchor = document.querySelector(
+    '#c' + pid + ' .cl[data-i="' + last + '"]');
+  if (anchor) {
+    const band = document.createElement('div');
+    band.className = 'band';
+    const txt = document.createElement('span');
+    txt.innerHTML = n.what;        /* notes carry <code>/<b>, not plain text */
+    band.appendChild(txt);
+    anchor.insertAdjacentElement('afterend', band);
+  }
+
+  /* The detail box carries only what does not fit in the band. With neither
+     a why nor a trap it would render as an empty bordered rectangle, so it
+     is hidden rather than left sitting there. */
+  const w = document.getElementById('w' + pid);
+  const bullets = v => Array.isArray(v)
+    ? '<ul>' + v.map(x => '<li>' + x + '</li>').join('') + '</ul>'
+    : '<p>' + v + '</p>';
+  w.innerHTML = (n.why ? bullets(n.why) : '')
+    + (n.trap ? '<div class="trap"><b>Watch out</b>' + bullets(n.trap) + '</div>' : '')
+    + (n.aside ? '<div class="aside">' + bullets(n.aside) + '</div>' : '')
+    + (n.more ? '<details class="more"><summary>More detail &mdash; '
+              + (n.more.title || 'how it works') + '</summary>'
+              + n.more.body.map(b => b.svg
+                  ? '<figure class="fig">' + b.svg
+                    + (b.cap ? '<figcaption>' + b.cap + '</figcaption>' : '')
+                    + '</figure>'
+                  : b.art
+                  ? '<pre class="art">' + b.art + '</pre>'
+                  : (b.h ? '<h5>' + b.h + '</h5>' : '')
+                    + (b.p ? '<p>' + b.p + '</p>' : '')
+                    + (b.ul ? '<ul>' + b.ul.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '')
+                ).join('')
+              + '</details>' : '');
+  w.classList.toggle('ghost', !w.innerHTML);
+  document.getElementById('n' + pid).textContent =
+      st.label + ' — step ' + (k + 1) + ' of ' + steps.length;
+  const first = document.querySelector('#c' + pid + ' .cl[data-i="' + st.at + '"]');
+  if (first && !quiet) first.scrollIntoView({block: 'nearest'});
+}
+
+/* Hold the layout still between steps.
+
+   Parts are different lengths, the band's height follows its note, and the
+   detail box disappears on a step with no why -- so Next moved every element
+   on the page. On a projector that is genuinely hard to follow: the line you
+   were reading is somewhere else by the time you look back.
+
+   So both panes are pinned to their TALLEST step. Measured rather than
+   guessed, because the real heights depend on where lines wrap, which depends
+   on the window. The loop paints each step with scrolling suppressed, reads
+   the height, and puts the original step back. No frame is painted in
+   between, so none of it is visible. */
+const LOCKED = {};
+function lockHeights(pid) {
+  const steps = STEPDATA[pid];
+  if (!steps || LOCKED[pid]) return;
+  const code = document.getElementById('c' + pid),
+        watch = document.getElementById('w' + pid);
+  if (!code || !code.offsetParent) return;   /* tab not on screen yet */
+
+  const save = STEPAT[pid] || 0;
+  code.style.minHeight = watch.style.minHeight = '';
+  let hc = 0, hw = 0;
+  for (let i = 0; i < steps.length; i++) {
+    STEPAT[pid] = i;
+    paintStep(pid, true);
+    /* The BORDER box, not scrollHeight. Everything here is box-sizing:
+       border-box, so min-height is read as a border-box figure -- while
+       scrollHeight reports the CONTENT box and leaves out the border. .watch
+       has a 1px top and bottom, so the lock came out 2px short and every step
+       whose content cleared that margin still moved: week 11's notes pane
+       measured 234, 233, 232 against a 232px lock. Two pixels per step is
+       invisible in a screenshot and perfectly visible as a twitch when you
+       click Next. ceil, because a fractional height rounds down and reopens
+       the same gap one pixel at a time. */
+    hc = Math.max(hc, Math.ceil(code.getBoundingClientRect().height));
+    hw = Math.max(hw, Math.ceil(watch.getBoundingClientRect().height));
+  }
+  STEPAT[pid] = save;
+  code.style.minHeight = hc + 'px';
+  watch.style.minHeight = hw + 'px';
+  LOCKED[pid] = true;
+  paintStep(pid, true);
+}
+
+/* Wrapping changes with the window, so the measurements do too. */
+let rsz;
+addEventListener('resize', () => {
+  clearTimeout(rsz);
+  rsz = setTimeout(() => {
+    Object.keys(LOCKED).forEach(k => {
+      LOCKED[k] = false;
+      const c = document.getElementById('c' + k),
+            w = document.getElementById('w' + k);
+      if (c) c.style.minHeight = '';
+      if (w) w.style.minHeight = '';
+    });
+    const t = document.querySelector('.tab[aria-selected="true"]');
+    if (t) lockHeights(t.dataset.p);
+  }, 180);
+});
+Object.keys(STEPDATA).forEach(pid => {
+  STEPAT[pid] = 0;
+  document.querySelectorAll('#' + pid + ' [data-nav]').forEach(b =>
+    b.addEventListener('click', () => {
+      const n = STEPDATA[pid].length;
+      STEPAT[pid] = b.dataset.nav === 'next'
+        ? Math.min(STEPAT[pid] + 1, n - 1) : Math.max(STEPAT[pid] - 1, 0);
+      paintStep(pid);
+    }));
+  document.querySelectorAll('#p' + pid + ' .part').forEach(b =>
+    b.addEventListener('click', () => {
+      STEPAT[pid] = +b.dataset.k; paintStep(pid);
+    }));
+  paintStep(pid);
+});
+lockHeights((document.querySelector('.tab[aria-selected="true"]') || {})
+              .dataset?.p);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const t = document.querySelector('.tab[aria-selected="true"]');
+  if (!t || !STEPDATA[t.dataset.p]) return;
+  const pid = t.dataset.p, n = STEPDATA[pid].length;
+  STEPAT[pid] = e.key === 'ArrowRight'
+    ? Math.min(STEPAT[pid] + 1, n - 1) : Math.max(STEPAT[pid] - 1, 0);
+  paintStep(pid); e.preventDefault();
+});
 </script>
