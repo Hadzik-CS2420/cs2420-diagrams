@@ -669,15 +669,29 @@ addEventListener('resize', () => {
     if (t) lockHeights(t.dataset.p);
   }, 180);
 });
+/* One step forward or back -- and past a tab's last step, on to the next
+   tab, so a recording runs end to end on the arrow key instead of stopping
+   at every tab for a trip up to the tab bar. Going back lands on the
+   previous tab's LAST step, where you just were. */
+function go(pid, d) {
+  const n = (pid && STEPDATA[pid]) ? STEPDATA[pid].length : 0,
+        at = STEPAT[pid] || 0;
+  if (n && (d > 0 ? at < n - 1 : at > 0)) {
+    STEPAT[pid] = at + d; paintStep(pid); return;
+  }
+  const tabs = [...document.querySelectorAll('.tab')],
+        nx = tabs[tabs.findIndex(x => x.getAttribute('aria-selected') === 'true') + d];
+  if (!nx) return;
+  const q = nx.dataset.p;
+  if (STEPDATA[q]) STEPAT[q] = d > 0 ? 0 : STEPDATA[q].length - 1;
+  nx.click();
+  if (STEPDATA[q]) paintStep(q);
+  window.scrollTo(0, 0);
+}
 Object.keys(STEPDATA).forEach(pid => {
   STEPAT[pid] = 0;
   document.querySelectorAll('#' + pid + ' [data-nav]').forEach(b =>
-    b.addEventListener('click', () => {
-      const n = STEPDATA[pid].length;
-      STEPAT[pid] = b.dataset.nav === 'next'
-        ? Math.min(STEPAT[pid] + 1, n - 1) : Math.max(STEPAT[pid] - 1, 0);
-      paintStep(pid);
-    }));
+    b.addEventListener('click', () => go(pid, b.dataset.nav === 'next' ? 1 : -1)));
   document.querySelectorAll('#p' + pid + ' .part').forEach(b =>
     b.addEventListener('click', () => {
       STEPAT[pid] = +b.dataset.k; paintStep(pid);
@@ -689,10 +703,7 @@ lockHeights((document.querySelector('.tab[aria-selected="true"]') || {})
 document.addEventListener('keydown', e => {
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
   const t = document.querySelector('.tab[aria-selected="true"]');
-  if (!t || !STEPDATA[t.dataset.p]) return;
-  const pid = t.dataset.p, n = STEPDATA[pid].length;
-  STEPAT[pid] = e.key === 'ArrowRight'
-    ? Math.min(STEPAT[pid] + 1, n - 1) : Math.max(STEPAT[pid] - 1, 0);
-  paintStep(pid); e.preventDefault();
+  if (!t) return;
+  go(t.dataset.p, e.key === 'ArrowRight' ? 1 : -1); e.preventDefault();
 });
 </script>
